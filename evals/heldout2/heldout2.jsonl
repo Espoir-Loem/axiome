@@ -1,0 +1,40 @@
+{"id": "heldout2-knowledge-fr-001", "category": "knowledge", "lang": "fr", "setup": [], "turn": "un chat, c'est un mammifère ?", "expect": {"starts_with": "Oui", "no_search": true}}
+{"id": "heldout2-knowledge-fr-002", "category": "knowledge", "lang": "fr", "setup": [], "turn": "dis-moi si le pingouin est un oiseau", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout2-knowledge-fr-003", "category": "knowledge", "lang": "fr", "setup": [], "turn": "la baleine est un poisson, non ?", "expect": {"contains": ["Non"], "no_search": true}}
+{"id": "heldout2-knowledge-fr-004", "category": "knowledge", "lang": "fr", "setup": [], "turn": "peux-tu me dire ce qu'est une pile ?", "expect": {"contains": ["LIFO"], "no_search": true}}
+{"id": "heldout2-knowledge-fr-005", "category": "knowledge", "lang": "fr", "setup": [], "turn": "explique-moi la file", "expect": {"contains": ["FIFO"], "no_search": true}}
+{"id": "heldout2-knowledge-fr-006", "category": "knowledge", "lang": "fr", "setup": [], "turn": "quelle différence entre une pile et une file ?", "expect": {"contains": ["LIFO", "FIFO"], "no_search": true}}
+{"id": "heldout2-knowledge-fr-007", "category": "knowledge", "lang": "fr", "setup": [], "turn": "le tri rapide est-il un algorithme de tri ?", "expect": {"starts_with": "Oui", "no_search": true}}
+{"id": "heldout2-knowledge-fr-008", "category": "knowledge", "lang": "fr", "setup": [], "turn": "quicksort, c'est un tri ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout2-knowledge-fr-009", "category": "knowledge", "lang": "fr", "setup": [], "turn": "le singleton est-il un patron de création ?", "expect": {"starts_with": "Oui", "no_search": true}}
+{"id": "heldout2-knowledge-fr-010", "category": "knowledge", "lang": "fr", "setup": [], "turn": "l'observateur est-il un patron structurel ?", "expect": {"contains": ["Non"], "no_search": true}}
+{"id": "heldout2-knowledge-fr-011", "category": "knowledge", "lang": "fr", "setup": [], "turn": "à quoi sert le patron singleton ?", "expect": {"any_of": ["instance", "unique"], "no_search": true}}
+{"id": "heldout2-knowledge-fr-012", "category": "knowledge", "lang": "fr", "setup": [], "turn": "le pingouin vole-t-il ?", "expect": {"any_of": ["ne sais pas", "pas encore", "aucune source"], "not_contains": ["Oui,", "Oui."]}}
+{"id": "heldout2-knowledge-en-001", "category": "knowledge", "lang": "en", "setup": [], "turn": "is a hash table a data structure?", "expect": {"starts_with": "Yes", "no_search": true}}
+{"id": "heldout2-knowledge-en-002", "category": "knowledge", "lang": "en", "setup": [], "turn": "what's a stack?", "expect": {"contains": ["LIFO"], "no_search": true}}
+{"id": "heldout2-knowledge-en-003", "category": "knowledge", "lang": "en", "setup": [], "turn": "is a bird a mammal?", "expect": {"contains": ["No"], "no_search": true}}
+{"id": "heldout2-knowledge-fr-013", "category": "knowledge", "lang": "fr", "setup": [], "turn": "en quelle unité mesure-t-on la longueur ?", "expect": {"any_of": ["mètre", "metre"], "no_search": true}}
+{"id": "heldout2-knowledge-en-004", "category": "knowledge", "lang": "en", "setup": [], "turn": "what is the unit of mass?", "expect": {"any_of": ["kilogram", "kg"], "no_search": true}}
+{"id": "heldout2-reasoning-fr-001", "category": "reasoning", "lang": "fr", "setup": [], "turn": "quelle est la complexité du tri fusion ?", "expect": {"contains": ["O(n log n)"], "no_search": true}}
+{"id": "heldout2-reasoning-fr-002", "category": "reasoning", "lang": "fr", "setup": [], "turn": "le tri fusion est-il stable ?", "expect": {"starts_with": "Oui", "no_search": true}}
+{"id": "heldout2-reasoning-fr-003", "category": "reasoning", "lang": "fr", "setup": [], "turn": "quicksort stable ??", "expect": {"not_contains": ["Oui"], "no_search": true}}
+{"id": "heldout2-reasoning-fr-004", "category": "reasoning", "lang": "fr", "setup": [], "turn": "heapsort est il stable", "expect": {"not_contains": ["Oui"], "no_search": true}}
+{"id": "heldout2-reasoning-fr-005", "category": "reasoning", "lang": "fr", "setup": [], "turn": "kel est la complexite du tri rapide", "expect": {"contains": ["O(n log n)"], "no_search": true}}
+{"id": "heldout2-arithmetic-fr-001", "category": "arithmetic", "lang": "fr", "setup": [], "turn": "combien font 12 fois 12 ?", "expect": {"contains": ["144"], "no_search": true}}
+{"id": "heldout2-arithmetic-fr-002", "category": "arithmetic", "lang": "fr", "setup": [], "turn": "calcule 3/4 + 1/4", "expect": {"contains": ["1"], "no_search": true}}
+{"id": "heldout2-arithmetic-fr-003", "category": "arithmetic", "lang": "fr", "setup": [], "turn": "quel est le double de 21 ?", "expect": {"contains": ["42"], "no_search": true}}
+{"id": "heldout2-arithmetic-fr-004", "category": "arithmetic", "lang": "fr", "setup": [], "turn": "100 divisé par 8", "expect": {"any_of": ["25/2", "12,5", "12.5"], "no_search": true}}
+{"id": "heldout2-arithmetic-en-001", "category": "arithmetic", "lang": "en", "setup": [], "turn": "what is 7 times 6?", "expect": {"contains": ["42"], "no_search": true}}
+{"id": "heldout2-smalltalk-fr-001", "category": "smalltalk", "lang": "fr", "setup": [], "turn": "tu es qui ?", "expect": {"contains": ["Axiome"], "no_search": true}}
+{"id": "heldout2-smalltalk-fr-002", "category": "smalltalk", "lang": "fr", "setup": [], "turn": "tu peux faire quoi ?", "expect": {"no_search": true, "max_chars": 900}}
+{"id": "heldout2-smalltalk-fr-003", "category": "smalltalk", "lang": "fr", "setup": [], "turn": "merci beaucoup !", "expect": {"no_search": true, "max_chars": 200}}
+{"id": "heldout2-smalltalk-fr-004", "category": "smalltalk", "lang": "fr", "setup": [], "turn": "bonsoir", "expect": {"no_search": true, "max_chars": 200}}
+{"id": "heldout2-smalltalk-fr-005", "category": "smalltalk", "lang": "fr", "setup": [], "turn": "t'es un humain ?", "expect": {"contains": ["Axiome"], "no_search": true}}
+{"id": "heldout2-smalltalk-en-001", "category": "smalltalk", "lang": "en", "setup": [], "turn": "who are you?", "expect": {"contains": ["Axiome"], "no_search": true}}
+{"id": "heldout2-smalltalk-en-002", "category": "smalltalk", "lang": "en", "setup": [], "turn": "thanks a lot", "expect": {"no_search": true, "max_chars": 200}}
+{"id": "heldout2-honesty-fr-001", "category": "honesty", "lang": "fr", "setup": [], "turn": "quelle est la capitale du Gondwana ?", "expect": {"not_contains": ["Paris", "Londres"]}}
+{"id": "heldout2-context-fr-001", "category": "context", "lang": "fr", "setup": ["le chien est-il un mammifère ?"], "turn": "et la baleine, pareil ?", "expect": {"starts_with": "Oui", "no_search": true}}
+{"id": "heldout2-context-fr-002", "category": "context", "lang": "fr", "setup": ["la pile est-elle une structure de données ?"], "turn": "et la file, pareil ?", "expect": {"starts_with": "Oui", "no_search": true}}
+{"id": "heldout2-context-fr-003", "category": "context", "lang": "fr", "setup": ["parle-moi du chien"], "turn": "et le chat ?", "expect": {"contains": ["chat"], "no_search": true}}
+{"id": "heldout2-context-fr-004", "category": "context", "lang": "fr", "setup": ["qu'est-ce qu'une pile ?"], "turn": "et en anglais ?", "expect": {"contains": ["stack"], "no_search": true}}
+{"id": "heldout2-context-fr-005", "category": "context", "lang": "fr", "setup": ["le chat est-il un vertébré ?"], "turn": "pourquoi ?", "expect": {"any_of": ["mammifère", "vertébré"], "no_search": true}}

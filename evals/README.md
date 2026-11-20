@@ -41,8 +41,9 @@ Catégories : arithmétique, code, contexte (conversations à plusieurs tours), 
 
 | 2026-11-11 | 111/111 | 42/42 | Cas relevés en usage réel : prénom donné en réponse, « mon nom c'est… », limites, pages d'homonymie. |
 | 2026-11-11 | 138/138 | 62/62 ; conversations : 19/20 (95 %) à la première mesure | Suivi du fil : relances, questions sans sujet, « pourquoi ? », corrections, « développe », traduction, calcul enchaîné. Banc `context` : 5/24 au départ. |
+| 2026-11-21 | 138/138 | `heldout2` (40 cas, formulations nouvelles) : 23/40 (57 %) à la première mesure, puis 37/40 après correction | Couche de reformulation (politesses, tags, relances, fautes sur les mots-clés, « ? » oublié), intentions « à quoi sert », « différence entre », « unité de », « X, c'est un Y ? ». `heldout2` a servi aux corrections : il est devenu un banc de travail. |
 
-Le chiffre honnête est celui du banc réservé à sa **première** mesure : 90 %. Une fois ses échecs corrigés, il ne mesure plus la généralisation. Il faut alors écrire un nouveau banc réservé.
+Le chiffre honnête est celui d'un banc réservé à sa **première** mesure : 90 % pour le premier, **57 %** pour `heldout2` (formulations nouvelles). Une fois ses échecs corrigés, il ne mesure plus la généralisation. Il faut alors écrire un nouveau banc réservé.
 
 ## Bancs de code (`evals/code/`)
 
