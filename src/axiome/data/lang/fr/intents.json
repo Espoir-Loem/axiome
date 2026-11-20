@@ -162,6 +162,10 @@
     ],
     [
       "check_is_a",
+      "^(?P<x>[^,]+?),? c'est (?P<ya>un |une )(?P<y>.+?)\\?$"
+    ],
+    [
+      "check_is_a",
       "^(?P<x>)(?:est[- ]il|est[- ]elle|c'est) (?P<ya>un |une )(?P<y>.+?)\\?$"
     ],
     [
@@ -170,11 +174,11 @@
     ],
     [
       "complexity",
-      "^(?:et )?(?:quelle est |c'est quoi )?(?P<x>sa|son|leur) complexite\\??$"
+      "^(?:et )?(?:quel(?:le)?s? est |c'est quoi )?(?P<x>sa|son|leur) complexite\\??$"
     ],
     [
       "unit",
-      "^(?:et )?(?:quelle est |c'est quoi )?(?P<x>sa|son|leur) unite\\??$"
+      "^(?:et )?(?:quel(?:le)?s? est |c'est quoi )?(?P<x>sa|son|leur) unite\\??$"
     ],
     [
       "properties",
@@ -214,7 +218,7 @@
     ],
     [
       "compare",
-      "^(?:quelle est |c'est quoi )?la difference entre (?P<x>.+?) et (?P<y>.+?)\\??$"
+      "^(?:(?:quelle|quelles) (?:est |sont )?(?:la |les )?|c'est quoi (?:la |les )?)?(?:la |les )?differences? entre (?P<x>.+?) et (?P<y>.+?)\\??$"
     ],
     [
       "why_is_a",
@@ -250,11 +254,19 @@
     ],
     [
       "unit",
-      "^(?:quelle est |c'est quoi )?l'unite(?: si)? d(?:e |u |es |')(?P<x>.+?)\\??$"
+      "^(?:en |dans )?quelle unite (?:mesure|exprime)[- ]t[- ]on (?P<x>.+?)\\??$"
     ],
     [
       "unit",
-      "^(?:quelle est )?l'unite(?: si)? d(?:e |u |es |')(?P<x>.+?)\\??$"
+      "^en quoi (?:mesure|exprime)[- ]t[- ]on (?P<x>.+?)\\??$"
+    ],
+    [
+      "unit",
+      "^(?:quel(?:le)?s? est |c'est quoi )?l'unite(?: si)? d(?:e |u |es |')(?P<x>.+?)\\??$"
+    ],
+    [
+      "unit",
+      "^(?:quel(?:le)?s? est )?l'unite(?: si)? d(?:e |u |es |')(?P<x>.+?)\\??$"
     ],
     [
       "unit",
@@ -262,7 +274,7 @@
     ],
     [
       "complexity",
-      "^(?:quelle est |c'est quoi )?la complexite d(?:e |u |es |')(?P<x>.+?)\\??$"
+      "^(?:quel(?:le)?s? est |c'est quoi )?la complexite d(?:e |u |es |')(?P<x>.+?)\\??$"
     ],
     [
       "members",
@@ -281,6 +293,14 @@
       "^(?:est[- ]ce qu(?:e |'))?(?P<x>.+?) (?:est[- ]il|est[- ]elle|est) (?P<ya>un |une )(?P<y>.+?)\\?$"
     ],
     [
+      "use",
+      "^(?:a quoi (?:sert|servent) |ca sert a quoi,? |a quoi ca sert,? )(?P<x>.+?)\\??$"
+    ],
+    [
+      "use",
+      "^(?P<x>.+?) (?:sert|servent) a quoi\\??$"
+    ],
+    [
       "definition",
       "^(?:explique(?:[- ]moi)? ce qu(?:'est |e sont )|dis[- ]moi ce qu(?:'est |e sont )|ce qu'est |qu['\\s]?est[- ]?ce qu(?:e |'| ?(?=une?\\b))|c'est quoi |que signifie |que veut dire |definis |definition d(?:e |u |es |')|explique(?:[- ]moi)? |parle(?:[- ]moi)? d(?:e |u |es |'))(?P<x>.+?)\\??$"
     ],
@@ -291,6 +311,10 @@
     [
       "research",
       "^(?:cherche|recherche|fais (?:une |des )?recherches?)(?: sur| a propos d(?:e |u |es |'))? (?P<x>.+?)[.?]?$"
+    ],
+    [
+      "check_property",
+      "^(?P<x>[a-z0-9' -]+?) (?P<p>[a-z]+)\\?$"
     ],
     [
       "follow_up",
@@ -384,5 +408,98 @@
     "et",
     "puis",
     "ensuite"
-  ]
+  ],
+  "fillers": [
+    "de",
+    "du",
+    "des",
+    "d'",
+    "la",
+    "le",
+    "les",
+    "l'",
+    "un",
+    "une",
+    "a",
+    "au",
+    "aux"
+  ],
+  "head_nouns": [
+    "patron",
+    "pattern",
+    "design",
+    "conception",
+    "algorithme",
+    "structure",
+    "donnees"
+  ],
+  "rephrase": {
+    "respellings": {
+      "kel": "quelle",
+      "kelle": "quelle",
+      "kels": "quels",
+      "koi": "quoi",
+      "ki": "qui",
+      "pk": "pourquoi",
+      "pq": "pourquoi",
+      "pourkoi": "pourquoi",
+      "cmt": "comment",
+      "cb": "combien"
+    },
+    "cues": [
+      "quelle",
+      "quelles",
+      "quels",
+      "difference",
+      "differences",
+      "complexite",
+      "unite",
+      "unites",
+      "proprietes",
+      "caracteristiques",
+      "pourquoi",
+      "comment",
+      "exemples",
+      "combien",
+      "signifie"
+    ],
+    "wrappers": [
+      "^(?:(?:s'il (?:te|vous) plait|stp|svp|bon|alors|donc|euh|ben|dis donc)[ ,]+)+",
+      "^(?:peux|pourrais|pouvez|pourriez)[- ](?:tu|vous) (?:me |m')?(?:dire|expliquer|donner|indiquer|apprendre|preciser|montrer)[ ,]+(?!si\\b)",
+      "^(?:j'aimerais|je voudrais|je veux|je souhaiterais) (?:bien )?(?:savoir|comprendre|connaitre)[ ,]+(?!si\\b)",
+      "[ ,]+(?:s'il (?:te|vous) plait|stp|svp|please)(?=[ ?!.]*$)"
+    ],
+    "asking": [
+      "^(?:dis|dites)[- ]moi,? si ",
+      "^(?:peux|pouvez)[- ](?:tu|vous) (?:me |m')?(?:dire|confirmer|indiquer) si ",
+      "^(?:je (?:voudrais|veux|aimerais|souhaiterais) (?:bien )?savoir|j'aimerais savoir|je me demande|(?:tu )?sais[- ]tu|savez[- ]vous|tu sais) si "
+    ],
+    "tags": [
+      ",\\s*(?:non|hein|pas vrai|c'est ca|c'est bien ca|c'est exact|exact|vrai|ou pas|ou non|pareil|idem|aussi|pareillement)\\s*[?!.]*$",
+      "[ ,]+n'est[- ]ce pas\\s*[?!.]*$"
+    ],
+    "question_signal": "\\b(?:est|sont|a|ont|peut|peuvent|faut|fait)[- ](?:il|elle|ils|elles|on|ce)\\b|-t-(?:il|elle|on)\\b|^(?:quel|quelle|quels|quelles|comment|pourquoi|combien|quand|qui|quoi|en quel|dans quel|de quoi)\\b",
+    "rewrites": [
+      [
+        "^(?:(?:quel|quelle) est |c'est quoi |calcule(?:[- ]moi)? )?(?:le )?double d(?:e |')(\\d+(?:[.,]\\d+)?)\\s*[?!.]*$",
+        "\\1 * 2"
+      ],
+      [
+        "^(?:(?:quel|quelle) est |c'est quoi |calcule(?:[- ]moi)? )?(?:le )?triple d(?:e |')(\\d+(?:[.,]\\d+)?)\\s*[?!.]*$",
+        "\\1 * 3"
+      ],
+      [
+        "^(?:(?:quel|quelle) est |c'est quoi |calcule(?:[- ]moi)? )?(?:la )?moitie d(?:e |')(\\d+(?:[.,]\\d+)?)\\s*[?!.]*$",
+        "\\1 / 2"
+      ],
+      [
+        "^(?:(?:quel|quelle) est |c'est quoi |calcule(?:[- ]moi)? )?(?:le )?quart d(?:e |')(\\d+(?:[.,]\\d+)?)\\s*[?!.]*$",
+        "\\1 / 4"
+      ],
+      [
+        "^(?:(?:quel|quelle) est |c'est quoi |calcule(?:[- ]moi)? )?(?:le )?carre d(?:e |')(\\d+(?:[.,]\\d+)?)\\s*[?!.]*$",
+        "\\1 ^ 2"
+      ]
+    ]
+  }
 }

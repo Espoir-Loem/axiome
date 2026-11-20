@@ -16,6 +16,7 @@ from axiome.dialogue.level import Level
 from axiome.language.lexicon import GENERAL_DOMAIN
 from axiome.language.pack import LanguagePack
 from axiome.perception.normalize import fold, squash, words
+from axiome.team.rephrase import Rephraser
 
 SHORT_PHRASE = 4  # an unmatched message of at most this many words is read as a topic
 MEANINGFUL_WORD = 2  # a message with no word of at least this many letters is incomplete
@@ -63,6 +64,7 @@ class Intent(Enum):
     FORECAST = "forecast"
     CODE_REQUEST = "code_request"
     PURPOSE = "purpose"
+    USE = "use"
     COMPARE = "compare"
     WHY_IS_A = "why_is_a"
     WHY = "why"
@@ -105,6 +107,7 @@ REPEATABLE = frozenset(
         Intent.MEMBERS,
         Intent.DEFINITION,
         Intent.WHO,
+        Intent.USE,
         Intent.CHECK_IS_A,
         Intent.CHECK_PROPERTY,
         Intent.REQUIREMENTS,
@@ -192,6 +195,17 @@ def _continue(analysis: Analysis, context: Context) -> Analysis:
     return replace(analysis, intent=intent or Intent.DEFINITION)
 
 
+def _weak(analysis: Analysis) -> bool:
+    """A reading that understood nothing: unknown, or a bare topic with no known concept."""
+    if analysis.intent is Intent.UNKNOWN:
+        return True
+    return (
+        analysis.intent is Intent.DEFINITION
+        and analysis.subject is not None
+        and not analysis.subject.concepts
+    )
+
+
 def _gibberish(folded: str) -> bool:
     tokens = words(folded)
     return len(tokens) == 1 and any(
@@ -202,6 +216,9 @@ def _gibberish(folded: str) -> bool:
 class Analyst:
     def __init__(self, pack: LanguagePack) -> None:
         self.pack = pack
+        known = {*pack.lexicon.vocabulary(), *pack.stopwords, *pack.pronouns}
+        known.update(w for article in pack.articles for w in words(article))
+        self.rephraser = Rephraser(pack.rephrase, known)
 
     def _strip_article(self, orig: str, folded: str) -> tuple[str, str, str]:
         for article in self.pack.articles:
@@ -221,7 +238,7 @@ class Analyst:
         found = self.pack.lexicon.lookup(folded)
         if found:
             return Mention(orig, found, article=article)
-        guess = self.pack.lexicon.closest(folded)
+        guess = self.pack.lexicon.closest(folded) or self.pack.lexicon.similar(folded)
         return Mention(orig, guess, article=article, corrected=bool(guess))
 
     def _valid(self, intent: Intent, m: re.Match[str], context: Context) -> bool:
@@ -240,7 +257,8 @@ class Analyst:
 
         A message starting with an operator ("et fois 3 ?") continues ``previous``.
         """
-        text = self.pack.arith_prefix.sub("", folded.strip()).rstrip(" ?!=.")
+        folded = self.rephraser.rewrite(folded.strip())
+        text = self.pack.arith_prefix.sub("", folded).rstrip(" ?!=.")
         first, _, rest = text.partition(" ")
         if first in self.pack.continuers:
             text = rest
@@ -331,6 +349,14 @@ class Analyst:
         return intent, match, orig, folded
 
     def analyze(self, text: str, context: Context) -> Analysis:
+        first = self._analyze(text, context)
+        if not _weak(first):
+            return first
+        # Nothing understood: read again with typos on cue words corrected.
+        second = self._analyze(text, context, fuzzy=True)
+        return first if _weak(second) else second
+
+    def _analyze(self, text: str, context: Context, *, fuzzy: bool = False) -> Analysis:
         orig = squash(text)
         folded = squash(fold(text))
         waivers = frozenset(c for c, p in self.pack.style.waivers.items() if p.search(folded))
@@ -340,6 +366,7 @@ class Analyst:
                 level = Level.BEGINNER if name == "beginner" else Level.EXPERT
                 orig, folded = _cut(orig, folded, signal)
         orig, folded = _tidy(orig, folded)
+        orig, folded = self.rephraser.apply(orig, folded, fuzzy=fuzzy)
         shortcut = self._shortcut(folded, waivers, context)
         if shortcut is not None:
             return shortcut

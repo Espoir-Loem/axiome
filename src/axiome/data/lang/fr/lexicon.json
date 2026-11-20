@@ -172,7 +172,11 @@
       "lemma": "algorithme de tri",
       "gender": "m",
       "domain": "computing",
-      "plural": "algorithmes de tri"
+      "plural": "algorithmes de tri",
+      "aliases": [
+        "algorithme de classement",
+        "tri"
+      ]
     },
     "search_algorithm": {
       "lemma": "algorithme de recherche",

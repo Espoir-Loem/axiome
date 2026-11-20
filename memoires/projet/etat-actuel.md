@@ -21,6 +21,8 @@ rebasées sur `develop` avant fusion pour que chaque PR ne porte que son sujet :
 
 ## Ce qui fonctionne
 
+- **Reformulation (2026-11-21) :** `team/rephrase.py` retire politesses et tags, rétablit le « ? », corrige les chat-mots et, en seconde lecture seulement, les fautes sur les mots-clés. Intention `USE` (« à quoi sert »). Mutations de bord (`<` ↔ `<=`) dans `generate.py`. Branches à créer : voir la feuille de route.
+
 - **Noyau logique (M1) :** Datalog stratifié (AXL), preuves, statuts épistémiques E1 à E8 (PROUVÉ, VÉRIFIÉ, CONFIRMÉ, PLAUSIBLE, NON VÉRIFIÉ, CONTESTÉ, RÉFUTÉ), révision des croyances.
 - **Conversation en streaming :** l'équipe Analyste, Planificateur, Vérificateur, Chercheur, Rédacteur, Relecteur, avec un flux d'événements `Thinking`, `Searching`, `SourceFound`, `Say` et `Done`.
 - **Paquets de langue FR/EN :** lexique relié aux concepts, morphologie (articles, élisions, pluriels y compris des noms composés), gabarits, schémas d'intention, règles de style.
@@ -45,6 +47,7 @@ rebasées sur `develop` avant fusion pour que chaque PR ne porte que son sujet :
 | `evals/suites/` (travail, 138 cas) | 138/138 | Ces cas ont servi à corriger : ce score surestime le niveau réel. |
 | `evals/heldout/` (réservé, 62 cas) | 62/62 | Mesures honnêtes, prises avant correction : 38/42 (90 %), puis 19/20 (95 %) pour les conversations. |
 | `evals/code/generation.jsonl` (banc de génération) | 16/16 | Dont deux éditions sur un fichier et deux éditions sur deux fichiers ; 0 échec silencieux. |
+| `evals/heldout2/` (réservé n° 2, formulations nouvelles) | 23/40 puis 39/40 | **57 % à la première mesure** ; consommé par les corrections, donc banc de travail. Un `heldout3` est nécessaire. |
 | `evals/code/replay/` (rejeu de commits réels) | 0/3 | Correctifs réels, dont un multi-fichiers : 0/3 aux budgets 4 et 16, avec `depth: 2`, les fichiers supplémentaires et l'ordre guidé par l'échec. |
 | Tests | 354 verts, couverture 95,68 % | ruff et mypy strict propres ; `make check` vert sur `develop` après intégration (`c98a6c9`) |
 

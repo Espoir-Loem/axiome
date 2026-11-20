@@ -250,7 +250,27 @@
     ],
     [
       "check_is_a",
+      "^(?P<x>[^,]+?),? (?:it's|that's|this is) (?P<ya>a |an )(?P<y>.+?)\\?$"
+    ],
+    [
+      "check_is_a",
       "^(?:is|are) (?P<x>.+?) (?P<ya>a |an )(?P<y>.+?)\\?$"
+    ],
+    [
+      "check_is_a",
+      "^(?!(?:what|who|which|why|how|where|when)\\b)(?P<x>.+?) (?:is|are) (?P<ya>a |an )(?P<y>.+?)\\?$"
+    ],
+    [
+      "use",
+      "^what (?:is|are) (?P<x>.+?) (?:used|useful) for\\??$"
+    ],
+    [
+      "use",
+      "^what (?:does|do) (?P<x>.+?) (?:do|serve for)\\??$"
+    ],
+    [
+      "use",
+      "^what(?:'s| is) the (?:use|purpose) of (?P<x>.+?)\\??$"
     ],
     [
       "definition",
@@ -263,6 +283,10 @@
     [
       "research",
       "^(?:search|look up|research)(?: for| about)? (?P<x>.+?)[.?]?$"
+    ],
+    [
+      "check_property",
+      "^(?P<x>[a-z0-9' -]+?) (?P<p>[a-z]+)\\?$"
     ],
     [
       "follow_up",
@@ -350,5 +374,65 @@
   "continuers": [
     "and",
     "then"
-  ]
+  ],
+  "fillers": [
+    "of",
+    "the",
+    "a",
+    "an",
+    "to"
+  ],
+  "head_nouns": [
+    "pattern",
+    "design",
+    "algorithm",
+    "structure",
+    "data"
+  ],
+  "rephrase": {
+    "respellings": {
+      "wat": "what",
+      "wht": "what",
+      "hw": "how",
+      "whats": "what's"
+    },
+    "cues": [
+      "difference",
+      "complexity",
+      "properties",
+      "examples",
+      "definition"
+    ],
+    "wrappers": [
+      "^(?:(?:please|pls|ok|so|well|hey|then)[ ,]+)+",
+      "^(?:can|could|would) you (?:please )?(?:tell|show) me[ ,]+(?!if\\b|whether\\b)",
+      "^i(?:'d| would) like to (?:know|understand)[ ,]+(?!if\\b|whether\\b)",
+      "[ ,]+(?:please|pls)(?=[ ?!.]*$)"
+    ],
+    "asking": [
+      "^(?:can you tell me|could you tell me|tell me|let me know|do you know|i(?:'d| would) like to know|i wonder) (?:if|whether) "
+    ],
+    "tags": [
+      ",\\s*(?:right|no|isn't it|isnt it|aren't they|correct|yeah|same|too|also)\\s*[?!.]*$"
+    ],
+    "question_signal": "^(?:what|which|why|how|who|when|where|is|are|does|do|can|could|will)\\b",
+    "rewrites": [
+      [
+        "^(?:what(?:'s| is) |calculate )?(?:the )?double (?:of )?(\\d+(?:[.,]\\d+)?)\\s*[?!.]*$",
+        "\\1 * 2"
+      ],
+      [
+        "^(?:what(?:'s| is) |calculate )?(?:the )?triple (?:of )?(\\d+(?:[.,]\\d+)?)\\s*[?!.]*$",
+        "\\1 * 3"
+      ],
+      [
+        "^(?:what(?:'s| is) |calculate )?(?:the )?half (?:of )?(\\d+(?:[.,]\\d+)?)\\s*[?!.]*$",
+        "\\1 / 2"
+      ],
+      [
+        "^(?:what(?:'s| is) |calculate )?(?:the )?square (?:of )?(\\d+(?:[.,]\\d+)?)\\s*[?!.]*$",
+        "\\1 ^ 2"
+      ]
+    ]
+  }
 }

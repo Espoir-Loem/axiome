@@ -126,6 +126,7 @@ class Session:
             Intent.WHY_IS_A: self._why_is_a,
             Intent.COMPARE: self._compare,
             Intent.PURPOSE: self._purpose,
+            Intent.USE: self._use,
             Intent.ARITHMETIC: self._arithmetic,
             Intent.DATE: self._date,
             Intent.CLOCK: self._clock,
@@ -612,6 +613,17 @@ class Session:
         concept = best[1]
         use = self.pack.lexicon.lexeme(concept).use
         text = self.pack.say("pattern_for", p=self.writer.np(concept), use=use)
+        support = (f"{LEXICON_SOURCE}:{self.pack.code}:{concept}",)
+        yield Claim(text, Status.PROVED, support, role=LEAD)
+
+    def _use(self, analysis: Analysis, level: Level) -> Step:
+        """ "What is it for?": the use the lexicon records, else the plain definition."""
+        concept = analysis.subject.concept if analysis.subject else None
+        use = self.pack.lexicon.lexeme(concept).use if concept else ""
+        if concept is None or not use:
+            yield from self._topical(replace(analysis, intent=Intent.DEFINITION), level)
+            return
+        text = self.pack.say("use_of", p=self.writer.np(concept), use=use)
         support = (f"{LEXICON_SOURCE}:{self.pack.code}:{concept}",)
         yield Claim(text, Status.PROVED, support, role=LEAD)
 

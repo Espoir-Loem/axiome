@@ -17,6 +17,7 @@ from axiome.perception.normalize import fold, words
 GENERAL_DOMAIN = "general"
 MIN_FUZZY_LENGTH = 4  # shorter words are too ambiguous to correct
 LONG_WORD = 8  # from this length, two typos are tolerated
+STEM = 5  # two words sharing this many leading letters are read as inflections of one stem
 
 
 def edit_distance(a: str, b: str, limit: int) -> int:
@@ -33,6 +34,12 @@ def edit_distance(a: str, b: str, limit: int) -> int:
             return limit + 1
         prev2, prev = prev, cur
     return prev[-1]
+
+
+def _same_stem(a: str, b: str) -> bool:
+    if a == b:
+        return True
+    return min(len(a), len(b)) >= STEM and a[:STEM] == b[:STEM] and abs(len(a) - len(b)) <= 3
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +73,8 @@ class Lexicon:
         self._by_concept: dict[str, Lexeme] = {}
         self._forms: dict[str, set[str]] = {}
         self._max_words = 1
+        self.fillers: frozenset[str] = frozenset()  # "de", "du"...: ignored when comparing phrases
+        self.heads: frozenset[str] = frozenset()  # "patron", "algorithme": may precede a name
         for lexeme in lexemes:
             self.add(lexeme)
 
@@ -111,6 +120,36 @@ class Lexicon:
         if not best:
             return ()
         found = best[min(best)]
+        return tuple(sorted(found)) if len(found) == 1 else ()
+
+    def vocabulary(self) -> frozenset[str]:
+        """Every word of every known form."""
+        return frozenset(w for key in self._forms for w in key.split())
+
+    def similar(self, form: str) -> tuple[str, ...]:
+        """Concepts whose name differs only by inflection, filler words or a head noun.
+
+        "patron structurel" reads as "patron de structure"; "patron singleton" as
+        "singleton". Every word of a known form must be found (same stem) in the
+        phrase, and what is left over must be filler or head nouns. Empty if none or tied.
+        """
+        tokens = [w for w in words(fold(form)) if w not in self.fillers]
+        if not tokens:
+            return ()
+        found: set[str] = set()
+        for known, concepts in self._forms.items():
+            target = [w for w in known.split() if w not in self.fillers]
+            if not target:
+                continue
+            rest = list(tokens)
+            for word in target:
+                hit = next((w for w in rest if _same_stem(w, word)), None)
+                if hit is None:
+                    break
+                rest.remove(hit)
+            else:
+                if all(w in self.heads for w in rest):
+                    found.update(concepts)
         return tuple(sorted(found)) if len(found) == 1 else ()
 
     def scan(self, text: str) -> list[str]:

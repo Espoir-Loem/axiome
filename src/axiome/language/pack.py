@@ -20,6 +20,7 @@ from typing import Any
 from axiome.core.errors import KnowledgeError
 from axiome.language.lexicon import Lexeme, Lexicon, Morphology
 from axiome.language.morphology import English, French
+from axiome.language.rephrasing import Rephrasing
 
 PACKAGE = "axiome.data.lang"
 FILES = ("lexicon.json", "grammar.json", "intents.json", "style.json")
@@ -80,6 +81,7 @@ class LanguagePack:
     languages: Mapping[str, str]  # language name as typed ("anglais") -> code
     language_names: Mapping[str, str]  # code -> name, for answers
     continuers: frozenset[str]  # "et", "and": a message continuing the previous one
+    rephrase: Rephrasing  # politeness, tags and typos removed before the patterns run
 
     def say(self, key: str, **slots: object) -> str:
         """Realize a sentence template; the first letter is capitalized."""
@@ -117,9 +119,12 @@ def load_pack(code: str) -> LanguagePack:
     grammar, intents, style = raw["grammar.json"], raw["intents.json"], raw["style.json"]
     morphology: Morphology = _MORPHOLOGY[code](grammar["pred_fallback"])
     lexemes = (_lexeme(c, d) for c, d in sorted(raw["lexicon.json"]["concepts"].items()))
+    lexicon = Lexicon(code, morphology, lexemes)
+    lexicon.fillers = frozenset(intents.get("fillers", ()))
+    lexicon.heads = frozenset(intents.get("head_nouns", ()))
     return LanguagePack(
         code=code,
-        lexicon=Lexicon(code, morphology, lexemes),
+        lexicon=lexicon,
         templates=grammar["templates"],
         list_separator=grammar["list_separator"],
         list_last=grammar["list_last"],
@@ -151,4 +156,5 @@ def load_pack(code: str) -> LanguagePack:
         language_names=intents["language_names"],
         continuers=frozenset(intents["continuers"]),
         disambiguation=re.compile(intents["disambiguation"]),
+        rephrase=Rephrasing.build(intents.get("rephrase", {})),
     )

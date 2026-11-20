@@ -99,6 +99,7 @@
     "why_unclear": "Pourquoi quoi ? Dis-moi ce que tu veux que j'explique.",
     "translation": "« {src} » se dit « {dst} » en {lang}.",
     "translation_same": "Tu parles déjà en {lang} : « {src} ».",
-    "translation_unknown": "Je ne connais pas encore la traduction de « {src} » en {lang}."
+    "translation_unknown": "Je ne connais pas encore la traduction de « {src} » en {lang}.",
+    "use_of": "{p:def} sert à {use}."
   }
 }

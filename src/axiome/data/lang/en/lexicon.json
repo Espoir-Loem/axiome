@@ -147,7 +147,11 @@
     },
     "sorting_algorithm": {
       "lemma": "sorting algorithm",
-      "domain": "computing"
+      "domain": "computing",
+      "aliases": [
+        "sort",
+        "sorting"
+      ]
     },
     "search_algorithm": {
       "lemma": "search algorithm",

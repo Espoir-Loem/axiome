@@ -24,6 +24,10 @@ Règles d'import :
 
 ## Ensuite
 
+- **`heldout3`** : nouveau banc réservé, écrit sans ouvrir la section `rephrase` d'`intents.json`, pour mesurer si la reformulation généralise (le 57 % de `heldout2` est la référence à battre).
+- **Connaissance manquante** : classes absentes du noyau (« poisson »), qui font répondre « Je ne sais pas » à une question que le noyau devrait trancher.
+- **Branches du 2026-11-21** à ouvrir en PR (sans push avant accord) : mutations de bord, banc `heldout2`, couche de reformulation.
+
 - **Contexte.** Il ne couvre que les formes prévues et la seule dernière question. Prochaine étape : une pile de sujets et les références à plus de deux tours.
 - **Nouveau banc réservé**, sur des domaines non couverts : l'actuel a servi aux corrections.
 - **Corpus du banc par rejeu (code).** Le harnais et trois tâches existent (`evals/code/replay/`) : `dc11b2b`, `b2ce7c6`, `1e193e2`, cette dernière multi-fichiers. Chaque nouveau jalon peut en ajouter une (un dossier, un manifeste, les versions parentes, avec `depth` et `extra_targets` en clés facultatives). La mesure avec `depth: 2`, les fichiers `.py` supplémentaires et un budget de 16 donne toujours 0/3 ; l'ordre guidé par les identifiants du test qui échoue ne change pas ce score. L'écart ne vient donc ni du budget, ni de l'absence de composition, ni de l'ordre des candidats : les trois cas demandent d'ajouter du code. RFC-0003 a été écrite et fusionnée dans `develop` (PR #36, `c98a6c9`), mais son statut reste **En revue** : catalogue déterministe de squelettes, budget partagé, règle anti-surapprentissage. Aucune implémentation ne commence avant une acceptation explicite. Ne jamais lire le patch attendu, puis ajouter une tâche quand le score progresse.

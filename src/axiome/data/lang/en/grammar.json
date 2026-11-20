@@ -99,6 +99,7 @@
     "why_unclear": "Why what? Tell me what you would like me to explain.",
     "translation": "\"{src}\" is \"{dst}\" in {lang}.",
     "translation_same": "You are already speaking {lang}: \"{src}\".",
-    "translation_unknown": "I don't know the {lang} for \"{src}\" yet."
+    "translation_unknown": "I don't know the {lang} for \"{src}\" yet.",
+    "use_of": "{p:def} is used to {use}."
   }
 }
