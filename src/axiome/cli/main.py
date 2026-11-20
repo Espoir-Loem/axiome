@@ -217,7 +217,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return 1
         # In command mode the clock is frozen, so output is byte-for-byte reproducible.
         config = _config(args)
-        kernel = Kernel.open(config, FixedClock() if args.command else None)
+        try:
+            kernel = Kernel.open(config, FixedClock() if args.command else None)
+        except AxiomeError as exc:  # e.g. a memory whose digest does not match
+            print(t("cli.error", message=exc))
+            return 1
         librarian = build_librarian(config, kernel)
         if args.learn:
             return _learn(librarian, args.learn, get_locale())

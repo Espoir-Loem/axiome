@@ -127,5 +127,11 @@
   "tell.rule_known": "Règle déjà connue.",
   "where.constraint": "contrainte « {name} »",
   "where.query": "requête",
-  "where.rule": "règle « {rule} »"
+  "where.rule": "règle « {rule} »",
+  "memory.unreadable": "mémoire illisible : {path}",
+  "memory.digest_mismatch": "l'empreinte de la mémoire ne correspond pas : {file}",
+  "memory.unsupported_schema": "version de mémoire non prise en charge : {found} (attendue : {expected})",
+  "memory.not_allowed": "la mémoire contient un élément non autorisé : {item}",
+  "memory.personal_data": "donnée personnelle détectée, export refusé : {item}",
+  "memory.unknown_source": "la mémoire cite une source absente : {source}"
 }

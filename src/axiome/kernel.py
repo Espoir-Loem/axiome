@@ -13,6 +13,7 @@ from axiome.core.clock import Clock, SystemClock
 from axiome.core.config import IN_MEMORY, Config
 from axiome.core.errors import KnowledgeError, ProgramError
 from axiome.i18n import Msg, msg
+from axiome.knowledge.memory import load_memory
 from axiome.knowledge.seed import load_seed
 from axiome.knowledge.store import KnowledgeStore
 from axiome.reasoning.engine import Answer, Proof
@@ -58,7 +59,10 @@ class Kernel:
     @classmethod
     def open(cls, config: Config | None = None, clock: Clock | None = None) -> Kernel:
         config = config or Config.from_env()
-        return cls(KnowledgeStore(config.db_path), clock)
+        kernel = cls(KnowledgeStore(config.db_path), clock)
+        if config.use_memory:  # the verified, versioned memory shipped with Axiome
+            load_memory(kernel.store, config.memory_dir or None)
+        return kernel
 
     @classmethod
     def in_memory(cls, clock: Clock | None = None) -> Kernel:

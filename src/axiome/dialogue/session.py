@@ -17,7 +17,7 @@ from axiome.dialogue.events import Done, Event, Say, Thinking
 from axiome.dialogue.layout import render
 from axiome.dialogue.level import ANY_DOMAIN, Level, LevelProfile
 from axiome.i18n import get_locale
-from axiome.kernel import Kernel
+from axiome.kernel import USER_SOURCE, Kernel
 from axiome.knowledge.wikidata import Librarian
 from axiome.language.lexicon import GENERAL_DOMAIN
 from axiome.language.pack import LanguagePack, load_pack
@@ -99,8 +99,10 @@ class Session:
         *,
         timezone: tzinfo | None = None,
         librarian: Librarian | None = None,
+        teacher: str = USER_SOURCE,
     ) -> None:
         self.kernel = kernel
+        self.teacher = teacher  # source recorded for what is taught ("user", or a curriculum)
         self.pack: LanguagePack = load_pack(language or get_locale())
         for word in kernel.store.words(self.pack.code):
             self.pack.lexicon.learn(word.form, word.concept, word.gender, proper=word.proper)
@@ -647,13 +649,13 @@ class Session:
                     self.pack.code,
                     mention.text,
                     concept,
-                    "user",
+                    self.teacher,
                     self.kernel.clock.now(),
                     gender=gender,
                     proper=proper,
                 )
         atom = Atom("is_a", (names[0], names[1]))
-        ack = self.kernel.tell(str(atom))
+        ack = self.kernel.tell(str(atom), self.teacher)
         state = self.kernel.state
         if atom in state.refuted:
             reasons = self.writer.reasons(state.refuted[atom])

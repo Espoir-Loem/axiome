@@ -127,5 +127,11 @@
   "tell.rule_known": "Rule already known.",
   "where.constraint": "constraint '{name}'",
   "where.query": "query",
-  "where.rule": "rule '{rule}'"
+  "where.rule": "rule '{rule}'",
+  "memory.unreadable": "unreadable memory: {path}",
+  "memory.digest_mismatch": "the memory digest does not match: {file}",
+  "memory.unsupported_schema": "unsupported memory version: {found} (expected: {expected})",
+  "memory.not_allowed": "the memory contains a disallowed item: {item}",
+  "memory.personal_data": "personal data detected, export refused: {item}",
+  "memory.unknown_source": "the memory cites a missing source: {source}"
 }

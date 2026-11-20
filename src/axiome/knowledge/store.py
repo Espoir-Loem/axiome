@@ -77,6 +77,7 @@ class StoredRule:
 
 class KnowledgeStore:
     def __init__(self, path: str = IN_MEMORY) -> None:
+        self._batching = 0
         if path != IN_MEMORY:
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         try:
@@ -99,9 +100,25 @@ class KnowledgeStore:
 
     @contextmanager
     def _tx(self) -> Iterator[sqlite3.Connection]:
+        if self._batching:  # the enclosing batch commits once, at its end
+            yield self._db
+            return
         try:
             with self._db:
                 yield self._db
+        except sqlite3.Error as exc:
+            raise StorageError("storage.sqlite", detail=exc) from exc
+
+    @contextmanager
+    def batch(self) -> Iterator[None]:
+        """Group many writes in one transaction: one commit instead of one per row."""
+        try:
+            with self._db:
+                self._batching += 1
+                try:
+                    yield
+                finally:
+                    self._batching -= 1
         except sqlite3.Error as exc:
             raise StorageError("storage.sqlite", detail=exc) from exc
 
@@ -215,6 +232,14 @@ class KnowledgeStore:
             (language,),
         ).fetchall()
         return [LearnedWord(str(f), str(c), str(g), bool(p)) for f, c, g, p in rows]
+
+    def word_rows(self) -> list[tuple[str, str, str, str, str, bool]]:
+        """Learned words with their provenance, sorted (language, form, concept, source, ...)."""
+        rows = self._db.execute(
+            "SELECT language, form, concept, source_id, gender, proper FROM lexicon"
+            " ORDER BY language, form, concept, source_id"
+        ).fetchall()
+        return [(str(a), str(b), str(c), str(d), str(e), bool(f)) for a, b, c, d, e, f in rows]
 
     # -- rules ---------------------------------------------------------------
     def add_rule(self, text: str, axiomatic: bool) -> bool:
