@@ -1,0 +1,7 @@
+# Banc réservé n° 3 : figé avant tout entraînement de la mémoire (RFC-0004).
+# L'entraînement refuse de s'exécuter si l'empreinte ci-dessous ne correspond plus au fichier.
+sha256 heldout3.jsonl 347904d29423fda8adfbfbd056cbaa1507ead2e2f022cb2184475908e59c7f27
+cases 49
+frozen 2026-11-21
+baseline 21/49 (sans mémoire) : phrasing 12/16, seen-class 0/15, seen-definition 0/5, seen-translation 0/4, seen-negative 5/5, unseen-honesty 4/4
+note Les 16 cas "phrasing" ont été écrits par l'auteur des règles de reformulation : ils ne sont pas aveugles. Les cas "seen-*" attendent la vérité du monde réel, pas ce qu'une profondeur donnée de Wikidata atteint.

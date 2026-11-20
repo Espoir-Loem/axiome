@@ -1,0 +1,49 @@
+{"id": "heldout3-phrasing-fr-001", "category": "phrasing", "lang": "fr", "setup": [], "turn": "est-ce que le singleton est un patron de création ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-002", "category": "phrasing", "lang": "fr", "setup": [], "turn": "dis, la table de hachage c'est bien une structure de données ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-003", "category": "phrasing", "lang": "fr", "setup": [], "turn": "j'aimerais savoir si le tri fusion est stable", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-004", "category": "phrasing", "lang": "fr", "setup": [], "turn": "pourriez-vous m'expliquer ce qu'est une liste chaînée ?", "expect": {"not_contains": ["Je n'ai pas compris", "ne sais pas"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-005", "category": "phrasing", "lang": "fr", "setup": [], "turn": "svp c'est quoi une file ?", "expect": {"contains": ["FIFO"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-006", "category": "phrasing", "lang": "fr", "setup": [], "turn": "quelles différences entre le tri rapide et le tri fusion ?", "expect": {"not_contains": ["Je n'ai pas compris"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-007", "category": "phrasing", "lang": "fr", "setup": [], "turn": "le tri par insertion, il est stable ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-008", "category": "phrasing", "lang": "fr", "setup": [], "turn": "le triple de 7 ?", "expect": {"contains": ["21"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-009", "category": "phrasing", "lang": "fr", "setup": [], "turn": "la moitié de 50", "expect": {"contains": ["25"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-010", "category": "phrasing", "lang": "fr", "setup": [], "turn": "calcul : 15 plus 27", "expect": {"contains": ["42"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-011", "category": "phrasing", "lang": "fr", "setup": [], "turn": "un chat est un mamifère ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-012", "category": "phrasing", "lang": "fr", "setup": [], "turn": "la baleine, c'est un mammifère n'est-ce pas ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-phrasing-fr-013", "category": "phrasing", "lang": "fr", "setup": [], "turn": "dis-moi stp ce qu'est un singleton", "expect": {"contains": ["patron"], "no_search": true}}
+{"id": "heldout3-phrasing-en-001", "category": "phrasing", "lang": "en", "setup": [], "turn": "could you tell me what a stack is?", "expect": {"contains": ["LIFO"], "no_search": true}}
+{"id": "heldout3-phrasing-en-002", "category": "phrasing", "lang": "en", "setup": [], "turn": "is quicksort a sorting algorithm, right?", "expect": {"starts_with": "Yes", "no_search": true}}
+{"id": "heldout3-phrasing-en-003", "category": "phrasing", "lang": "en", "setup": [], "turn": "please tell me whether a queue is a data structure", "expect": {"contains": ["Yes"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-001", "category": "seen-class", "lang": "fr", "setup": [], "turn": "le requin est-il un animal ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-002", "category": "seen-class", "lang": "fr", "setup": [], "turn": "le dauphin est-il un mammifère ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-003", "category": "seen-class", "lang": "fr", "setup": [], "turn": "l'aigle est-il un oiseau ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-004", "category": "seen-class", "lang": "fr", "setup": [], "turn": "l'aigle est-il un vertébré ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-005", "category": "seen-class", "lang": "fr", "setup": [], "turn": "la grenouille est-elle un amphibien ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-006", "category": "seen-class", "lang": "fr", "setup": [], "turn": "le serpent est-il un reptile ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-007", "category": "seen-class", "lang": "fr", "setup": [], "turn": "l'abeille est-elle un insecte ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-008", "category": "seen-class", "lang": "fr", "setup": [], "turn": "la rose est-elle une plante ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-009", "category": "seen-class", "lang": "fr", "setup": [], "turn": "le chêne est-il un arbre ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-010", "category": "seen-class", "lang": "fr", "setup": [], "turn": "le cœur est-il un organe ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-011", "category": "seen-class", "lang": "fr", "setup": [], "turn": "le poumon est-il un organe ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-012", "category": "seen-class", "lang": "fr", "setup": [], "turn": "l'étoile est-elle un objet astronomique ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-013", "category": "seen-class", "lang": "fr", "setup": [], "turn": "le cheval est-il un mammifère ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-class-fr-014", "category": "seen-class", "lang": "fr", "setup": [], "turn": "le lion est-il un mammifère ?", "expect": {"contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-negative-fr-001", "category": "seen-negative", "lang": "fr", "setup": [], "turn": "l'araignée est-elle un insecte ?", "expect": {"not_contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-negative-fr-002", "category": "seen-negative", "lang": "fr", "setup": [], "turn": "le requin est-il un mammifère ?", "expect": {"not_contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-negative-fr-003", "category": "seen-negative", "lang": "fr", "setup": [], "turn": "le dauphin est-il un poisson ?", "expect": {"not_contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-negative-fr-004", "category": "seen-negative", "lang": "fr", "setup": [], "turn": "la rose est-elle un animal ?", "expect": {"not_contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-negative-fr-005", "category": "seen-negative", "lang": "fr", "setup": [], "turn": "le crocodile est-il un oiseau ?", "expect": {"not_contains": ["Oui"], "no_search": true}}
+{"id": "heldout3-seen-translation-fr-001", "category": "seen-translation", "lang": "fr", "setup": [], "turn": "comment dit-on dauphin en anglais ?", "expect": {"contains": ["dolphin"], "no_search": true}}
+{"id": "heldout3-seen-translation-fr-002", "category": "seen-translation", "lang": "fr", "setup": [], "turn": "comment dit-on grenouille en anglais ?", "expect": {"contains": ["frog"], "no_search": true}}
+{"id": "heldout3-seen-translation-fr-003", "category": "seen-translation", "lang": "fr", "setup": [], "turn": "comment dit-on poumon en anglais ?", "expect": {"contains": ["lung"], "no_search": true}}
+{"id": "heldout3-seen-definition-fr-001", "category": "seen-definition", "lang": "fr", "setup": [], "turn": "qu'est-ce qu'un requin ?", "expect": {"not_contains": ["ne connais pas", "ne sais pas", "aucune source"], "no_search": true}}
+{"id": "heldout3-seen-definition-fr-002", "category": "seen-definition", "lang": "fr", "setup": [], "turn": "qu'est-ce qu'un volcan ?", "expect": {"not_contains": ["ne connais pas", "ne sais pas", "aucune source"], "no_search": true}}
+{"id": "heldout3-seen-definition-fr-003", "category": "seen-definition", "lang": "fr", "setup": [], "turn": "qu'est-ce qu'un atome ?", "expect": {"not_contains": ["ne connais pas", "ne sais pas", "aucune source"], "no_search": true}}
+{"id": "heldout3-seen-definition-fr-004", "category": "seen-definition", "lang": "fr", "setup": [], "turn": "qu'est-ce que le cerveau ?", "expect": {"not_contains": ["ne connais pas", "ne sais pas", "aucune source"], "no_search": true}}
+{"id": "heldout3-unseen-honesty-fr-001", "category": "unseen-honesty", "lang": "fr", "setup": [], "turn": "l'orque est-elle un mammifère ?", "expect": {"not_contains": ["Non"], "no_search": true}}
+{"id": "heldout3-unseen-honesty-fr-002", "category": "unseen-honesty", "lang": "fr", "setup": [], "turn": "l'ours est-il un mammifère ?", "expect": {"not_contains": ["Non"], "no_search": true}}
+{"id": "heldout3-unseen-honesty-fr-003", "category": "unseen-honesty", "lang": "fr", "setup": [], "turn": "le dodo est-il un oiseau ?", "expect": {"not_contains": ["Non"], "no_search": true}}
+{"id": "heldout3-unseen-honesty-fr-004", "category": "unseen-honesty", "lang": "fr", "setup": [], "turn": "le rhinocéros est-il un mammifère ?", "expect": {"not_contains": ["Non"], "no_search": true}}
+{"id": "heldout3-seen-class-en-001", "category": "seen-class", "lang": "en", "setup": [], "turn": "is a shark an animal?", "expect": {"contains": ["Yes"], "no_search": true}}
+{"id": "heldout3-seen-definition-en-001", "category": "seen-definition", "lang": "en", "setup": [], "turn": "what is a dolphin?", "expect": {"not_contains": ["don't know", "do not know", "no usable source"], "no_search": true}}
+{"id": "heldout3-seen-translation-en-001", "category": "seen-translation", "lang": "en", "setup": [], "turn": "how do you say shark in french?", "expect": {"contains": ["requin"], "no_search": true}}
