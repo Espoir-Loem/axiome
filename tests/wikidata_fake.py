@@ -25,6 +25,7 @@ ITEMS: dict[str, tuple[str, str, str, list[str], list[str], list[str]]] = {
     "Q13": ("Marie Curie", "Marie Curie", "physicienne", [], ["Q5"], []),
     "Q5000": ("être humain", "human", "", [], [], []),
 }
+MUL: dict[str, str] = {}  # qid: items that only have a scientific name, under the "mul" label
 LEXEMES = {"trou": "Q499327", "objet": "Q499327", "etoile": "Q1775415", "lion": "Q499327"}
 
 
@@ -78,8 +79,11 @@ class FakeWikidata:
                 out[qid] = {"claims": _claims(P5185=[LEXEMES[words[int(qid[1:])]]])}
             elif qid in ITEMS:
                 fr, en, desc, sub, inst, taxon = ITEMS[qid]
+                labels = {"fr": {"value": fr}, "en": {"value": en}}
+                if qid in MUL:
+                    labels = {"mul": {"value": MUL[qid]}}
                 out[qid] = {
-                    "labels": {"fr": {"value": fr}, "en": {"value": en}},
+                    "labels": labels,
                     "descriptions": {"fr": {"value": desc}} if desc else {},
                     "claims": _claims(P279=sub, P31=inst, P171=taxon),
                 }

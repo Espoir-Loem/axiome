@@ -133,5 +133,14 @@
   "memory.unsupported_schema": "unsupported memory version: {found} (expected: {expected})",
   "memory.not_allowed": "the memory contains a disallowed item: {item}",
   "memory.personal_data": "personal data detected, export refused: {item}",
-  "memory.unknown_source": "the memory cites a missing source: {source}"
+  "memory.unknown_source": "the memory cites a missing source: {source}",
+  "training.bad_curriculum": "invalid training curriculum: {detail}",
+  "training.corpus_miss": "response missing from the corpus (rerun with --record): {url}",
+  "training.label_mismatch": "item {qid} does not carry the expected labels ({expected}): {found}",
+  "training.frozen_changed": "the held-out bench changed since it was frozen: {file}",
+  "training.missing_item": "Wikidata item not found: {qid}",
+  "training.stale": "the shipped memory is not what training produces: {detail}",
+  "training.progress": "[{done}/{total}] {qid} {label}: {facts} facts, {words} words, {pages} pages in the corpus",
+  "training.taught_count": "{count} taught fact(s)",
+  "training.unapproved_merge": "learned concepts share the name of hand-written ones (approve them in the recipe, or rename the topic): {names}"
 }

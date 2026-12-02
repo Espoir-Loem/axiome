@@ -133,5 +133,14 @@
   "memory.unsupported_schema": "version de mémoire non prise en charge : {found} (attendue : {expected})",
   "memory.not_allowed": "la mémoire contient un élément non autorisé : {item}",
   "memory.personal_data": "donnée personnelle détectée, export refusé : {item}",
-  "memory.unknown_source": "la mémoire cite une source absente : {source}"
+  "memory.unknown_source": "la mémoire cite une source absente : {source}",
+  "training.bad_curriculum": "programme d'entraînement invalide : {detail}",
+  "training.corpus_miss": "réponse absente du corpus (relancer avec --record) : {url}",
+  "training.label_mismatch": "l'élément {qid} n'a pas les étiquettes attendues ({expected}) : {found}",
+  "training.frozen_changed": "le banc réservé a changé depuis son gel : {file}",
+  "training.missing_item": "élément Wikidata introuvable : {qid}",
+  "training.stale": "la mémoire livrée n'est pas celle que produit l'entraînement : {detail}",
+  "training.progress": "[{done}/{total}] {qid} {label} : {facts} faits, {words} mots, {pages} pages dans le corpus",
+  "training.taught_count": "{count} fait(s) enseigné(s)",
+  "training.unapproved_merge": "des concepts appris portent le nom de concepts écrits à la main (les approuver dans la recette, ou renommer le sujet) : {names}"
 }

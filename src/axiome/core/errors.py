@@ -61,3 +61,7 @@ class CodeSyntaxError(CodeError):
         super().__init__(key, path=path, line=line, **params)
         self.path = path
         self.line = line
+
+
+class TrainingError(AxiomeError):
+    """Training pipeline failure (bad curriculum, corpus miss, changed frozen bench)."""

@@ -1,0 +1,31 @@
+{"qid": "Q7372", "fr": "requins", "en": "shark", "names": {"fr": ["requin"]}, "goals": [{"qid": "Q152", "en": "fish"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q7369", "fr": "dauphin", "en": "dolphin", "goals": [{"qid": "Q7377", "en": "mammal"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q2092297", "fr": "aigle", "en": "eagle", "goals": [{"qid": "Q5113", "en": "bird"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q2796766", "fr": "saumon", "en": "salmon", "goals": [{"qid": "Q152", "en": "fish"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q3116510", "fr": "grenouille", "en": "frog", "goals": [{"qid": "Q10908", "en": "Amphibia"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q2102", "fr": "serpent", "en": "snake", "goals": [{"qid": "Q10811", "en": "reptile"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q7391", "fr": "abeille", "en": "bee", "goals": [{"qid": "Q1390", "en": "insect"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q1357", "fr": "araignée", "en": "Spider", "goals": [{"qid": "Q729", "en": "animal"}]}
+{"qid": "Q726", "fr": "cheval", "en": "horse", "goals": [{"qid": "Q7377", "en": "mammal"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q140", "fr": "lion", "en": "lion", "goals": [{"qid": "Q7377", "en": "mammal"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q7378", "fr": "éléphant", "en": "elephant", "goals": [{"qid": "Q7377", "en": "mammal"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q223044", "fr": "tortue", "en": "Testudines", "names": {"en": ["turtle"]}, "goals": [{"qid": "Q10811", "en": "reptile"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q2535664", "fr": "crocodile", "en": "crocodile", "goals": [{"qid": "Q10811", "en": "reptile"}, {"qid": "Q729", "en": "animal"}]}
+{"qid": "Q34687", "fr": "", "en": "Rosa", "names": {"fr": ["rose", "rosier"], "en": ["rose"]}, "goals": [{"qid": "Q756", "en": "plant"}]}
+{"qid": "Q12004", "fr": "chêne", "en": "Quercus", "goals": [{"qid": "Q756", "en": "plant"}]}
+{"qid": "Q93201", "fr": "tulipe", "en": "Tulipa", "goals": [{"qid": "Q756", "en": "plant"}]}
+{"qid": "Q15645384", "fr": "blé", "en": "wheat", "goals": [{"qid": "Q756", "en": "plant"}]}
+{"qid": "Q1072", "fr": "cœur", "en": "heart", "goals": [{"qid": "Q712378", "en": "organ"}]}
+{"qid": "Q7886", "fr": "poumon", "en": "lung", "goals": [{"qid": "Q712378", "en": "organ"}]}
+{"qid": "Q1073", "fr": "cerveau", "en": "brain", "goals": [{"qid": "Q712378", "en": "organ"}]}
+{"qid": "Q9368", "fr": "foie", "en": "liver", "goals": [{"qid": "Q712378", "en": "organ"}]}
+{"qid": "Q9121", "fr": "atome", "en": "atom"}
+{"qid": "Q11369", "fr": "molécule", "en": "molecule"}
+{"qid": "Q634", "fr": "planète", "en": "planet", "goals": [{"qid": "Q6999", "en": "astronomical object"}]}
+{"qid": "Q523", "fr": "étoile", "en": "star", "goals": [{"qid": "Q6999", "en": "astronomical object"}]}
+{"qid": "Q8072", "fr": "volcan", "en": "volcano"}
+{"qid": "Q68", "fr": "ordinateur", "en": "computer"}
+{"qid": "Q7397", "fr": "logiciel", "en": "software"}
+{"qid": "Q11035", "fr": "téléphone", "en": "telephone"}
+{"qid": "Q197", "fr": "avion", "en": "airplane"}
+{"qid": "Q1420", "fr": "automobile", "en": "car", "names": {"fr": ["voiture"]}}

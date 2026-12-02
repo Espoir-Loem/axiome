@@ -5,8 +5,13 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+from axiome.core.clock import FixedClock
 from axiome.evaluation.__main__ import main
 from axiome.evaluation.runner import Case, FixtureProvider, grade, load_cases, run
+from axiome.kernel import Kernel
+from axiome.knowledge.memory import export_memory, write_memory
+from axiome.knowledge.wikidata import Librarian, Wikidata
+from tests.wikidata_fake import FakeWikidata
 
 EVALS = Path(__file__).resolve().parents[2] / "evals"
 
@@ -74,3 +79,29 @@ def test_duplicate_ids_are_refused(tmp_path: Path) -> None:
         assert "d-fr-001" in str(exc)
     else:  # pragma: no cover
         raise AssertionError("duplicates accepted")
+
+
+def test_a_memory_changes_the_measure_and_names_its_report(tmp_path: Path) -> None:
+    kernel = Kernel.in_memory(FixedClock())
+    Librarian(kernel, Wikidata(FakeWikidata(), interval_s=0)).connect("Q3", "Q7", "fr")
+    memory = tmp_path / "memory"
+    write_memory(
+        memory,
+        export_memory(kernel.store),
+        version="0.0.1",
+        trained_at="2026-11-20T00:00:00+00:00",
+        provenance={},
+        licenses={},
+    )
+    root = tmp_path / "evals"
+    shutil.copytree(EVALS / "fixtures", root / "fixtures")
+    (root / "suites").mkdir()
+    case = (
+        '{"id": "k-fr-001", "category": "k", "lang": "fr", "turn": "le lion est-il un mammifère ?",'
+        ' "expect": {"starts_with": "Oui", "no_search": true}}'
+    )
+    (root / "suites" / "k.jsonl").write_text(case + "\n", "utf-8")
+    assert main([str(root)]) == 1  # the code alone does not know lions
+    assert main([str(root), "suites", "--memory", str(memory)]) == 0
+    assert (root / "reports" / "suites-memory.md").is_file()
+    assert (root / "reports" / "latest.md").is_file()  # the measure without memory is kept

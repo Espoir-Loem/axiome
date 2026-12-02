@@ -37,6 +37,9 @@ GENDERS = {"Q1775415": "f", "Q499327": "m"}
 HUMAN = "Q5"  # people are named without article ("Marie Curie", not "la Marie Curie")
 TAXON = "Q16521"  # living things are placed by "parent taxon" (P171), not "subclass of"
 PARENT_TAXON = "P171"
+# The only statements this module reads. A recorded response (training corpus) keeps just
+# these, so reading another property means adding it here: ``_claim_ids`` enforces it.
+CLAIMS_READ = (INSTANCE_OF, SUBCLASS_OF, PARENT_TAXON, GRAMMATICAL_GENDER)
 FEMININE_ENDINGS = (  # used only when Wikidata Lexemes has no gender for the noun
     "tion",
     "sion",
@@ -62,7 +65,9 @@ BATCH = 50  # API limit for wbgetentities
 MAX_PARENTS = 3  # classes kept per entity (Wikidata lists many, the first are the main ones)
 SEARCH_LIMIT = 7
 MAX_LINEAGE = 20  # class levels climbed to link two concepts
+MAX_ANCESTORS = 4  # classes followed per item while climbing (parent taxa, then subclass-of)
 MAX_FRONTIER = 6  # branches followed per level while climbing
+NAMING = "mul"  # "multiple languages": many taxa only have their scientific name under it
 POLITE_INTERVAL_S = 0.5  # one request at a time, spaced: Wikimedia's API etiquette
 META_QID = "wikidata:"  # meta key: wikidata:Q123 -> concept
 META_CONCEPT = "wikidata_concept:"  # meta key: wikidata_concept:<concept> -> Q123
@@ -77,6 +82,7 @@ class Entity:
     descriptions: Mapping[str, str]
     parents: tuple[str, ...]  # classes (P31 then P279), main ones first
     instance_of: tuple[str, ...] = ()
+    ancestors: tuple[str, ...] = ()  # every class it points to: what a climb follows
 
     def label(self, languages: Sequence[str]) -> str:
         return next((self.labels[lang] for lang in languages if lang in self.labels), "")
@@ -84,6 +90,7 @@ class Entity:
 
 def _claim_ids(claims: Mapping[str, Any], prop: str) -> list[str]:
     """Item ids of a property, preferred rank first, deprecated statements dropped."""
+    assert prop in CLAIMS_READ, f"{prop} is not kept in recorded responses"
     statements = [s for s in claims.get(prop, []) if s.get("rank") != "deprecated"]
     statements.sort(key=lambda s: s.get("rank") != "preferred")
     out: list[str] = []
@@ -157,7 +164,7 @@ class Wikidata:
                     "action": "wbgetentities",
                     "ids": "|".join(ids[start : start + BATCH]),
                     "props": "labels|descriptions|claims",
-                    "languages": "|".join(self.languages),
+                    "languages": "|".join((*self.languages, NAMING)),
                 }
             )
             for qid, raw in data.get("entities", {}).items():
@@ -167,15 +174,19 @@ class Wikidata:
                 instance_of = _claim_ids(claims, INSTANCE_OF)
                 # A class is placed by "subclass of"; its "instance of" values are
                 # metaclasses ("type of astronomical object") and say nothing of its members.
-                parents = _claim_ids(claims, SUBCLASS_OF) or instance_of
-                if TAXON in instance_of:
-                    parents = _claim_ids(claims, PARENT_TAXON) or parents
+                subclass_of = _claim_ids(claims, SUBCLASS_OF)
+                taxon_parents = _claim_ids(claims, PARENT_TAXON)
+                parents = subclass_of or instance_of
+                if TAXON in instance_of or taxon_parents:  # a clade has a parent taxon too
+                    parents = taxon_parents or parents
+                reach = dict.fromkeys([*taxon_parents, *subclass_of] or instance_of)
                 out[qid] = Entity(
                     qid,
                     {k: v["value"] for k, v in raw.get("labels", {}).items()},
                     {k: v["value"] for k, v in raw.get("descriptions", {}).items()},
                     tuple(p for p in parents if p != qid),
                     tuple(instance_of),
+                    tuple(p for p in reach if p != qid),
                 )
         return out
 
@@ -245,6 +256,7 @@ class Imported:
     concepts: list[str] = field(default_factory=list)
     facts: int = 0
     words: int = 0
+    end: str = ""  # connect: the item the climb ended on (the goal, or an item with its name)
 
 
 def source_for(qid: str) -> Source:
@@ -273,7 +285,7 @@ class Librarian:
         known = store.get_meta(META_QID + entity.qid)
         if known:
             return known
-        base = slug(entity.label(("en", *self.wikidata.languages)))
+        base = slug(entity.label(("en", *self.wikidata.languages, NAMING)))
         if not base:
             return None
         owner = store.get_meta(META_CONCEPT + base)
@@ -362,6 +374,7 @@ class Librarian:
         for a, b in pairwise(path):
             result.facts += self.kernel.record(Atom("is_a", (names[a], names[b])), source_for(a))
         result.concept = names[child]
+        result.end = path[-1]
         return result
 
     def _climb(
@@ -383,11 +396,12 @@ class Librarian:
                 ):
                     return paths[qid], entities
             nxt: list[str] = []
-            for qid in frontier:
-                for parent in entities[qid].parents[:MAX_PARENTS] if qid in entities else ():
-                    if parent not in paths:
-                        paths[parent] = [*paths[qid], parent]
-                        nxt.append(parent)
+            for rank in range(MAX_ANCESTORS):  # the main class of every branch comes first
+                for qid in frontier:
+                    ups = entities[qid].ancestors if qid in entities else ()
+                    if rank < len(ups) and ups[rank] not in paths:
+                        paths[ups[rank]] = [*paths[qid], ups[rank]]
+                        nxt.append(ups[rank])
             if not nxt:
                 return None
             frontier = nxt[:MAX_FRONTIER]
@@ -452,6 +466,27 @@ class Librarian:
                 out[head] = gender or _guess_gender(head)
                 store.set_meta(META_GENDER + fold(head), out[head])
         return out
+
+    def add_name(self, concept: str, form: str, language: str, source_id: str) -> int:
+        """Another name for a concept: "requin" for the Wikidata label "requins".
+
+        The source must already be in the base. A French noun gets its grammatical
+        gender from Wikidata Lexemes, as the labels do.
+        """
+        store = self.kernel.store
+        gender = "m"
+        if language == "fr":
+            head = fold(form.split(" ", maxsplit=1)[0])
+            gender = store.get_meta(META_GENDER + head) or ""
+            if not gender:
+                gender = self.wikidata.genders([head], "fr").get(head) or _guess_gender(head)
+                store.set_meta(META_GENDER + head, gender)
+            gender = "m" if gender == UNKNOWN_GENDER else gender
+        return int(
+            store.add_word(
+                language, form, concept, source_id, self.kernel.clock.now(), gender=gender
+            )
+        )
 
     def _words(self, entity: Entity, concept: str, genders: Mapping[str, str]) -> int:
         added = 0

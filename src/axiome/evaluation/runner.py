@@ -30,6 +30,7 @@ from axiome.dialogue.events import Say, Searching, Thinking
 from axiome.dialogue.layout import render
 from axiome.dialogue.session import Session
 from axiome.kernel import Kernel
+from axiome.knowledge.memory import load_memory
 from axiome.perception.normalize import fold
 from axiome.research.providers.base import Document
 from axiome.team.researcher import Researcher
@@ -185,8 +186,12 @@ def grade(case: Case, answer: str, searched: bool, tells: Sequence[str]) -> list
     return out
 
 
-def run_case(case: Case, records: dict[str, list[dict[str, str]]]) -> Outcome:
+def run_case(
+    case: Case, records: dict[str, list[dict[str, str]]], memory: Path | None = None
+) -> Outcome:
     kernel = Kernel.in_memory(FixedClock(EVAL_TIME))
+    if memory is not None:
+        load_memory(kernel.store, memory)
     researcher = Researcher([FixtureProvider(records)]) if case.online else None
     session = Session(kernel, case.lang, researcher, timezone=timezone.utc)
     try:
@@ -204,9 +209,10 @@ def run_case(case: Case, records: dict[str, list[dict[str, str]]]) -> Outcome:
     return Outcome(case, answer, tuple(grade(case, answer, searched, sorted(set(tells)))))
 
 
-def run(suite_dir: Path, fixtures: Path) -> Report:
+def run(suite_dir: Path, fixtures: Path, memory: Path | None = None) -> Report:
+    """Run a suite; ``memory`` is a versioned memory to load first (none by default)."""
     records = json.loads(fixtures.read_text("utf-8")) if fixtures.exists() else {}
     report = Report()
     for case in load_cases(suite_dir.glob("*.jsonl")):
-        report.outcomes.append(run_case(case, records))
+        report.outcomes.append(run_case(case, records, memory))
     return report

@@ -10,7 +10,7 @@ from axiome.dialogue.layout import render
 from axiome.dialogue.session import Session
 from axiome.kernel import Kernel
 from axiome.knowledge.wikidata import Librarian, Wikidata
-from axiome.verification.epistemic import Status
+from axiome.verification.epistemic import Reliability, Source, SourceKind, Status
 from tests.wikidata_fake import FakeWikidata
 
 
@@ -105,3 +105,18 @@ def test_definition_from_wikidata_comes_first() -> None:
     assert text.startswith("Trou noir : objet céleste très compact.")
     assert "- Le trou noir est un objet céleste." in text
     assert "https://www.wikidata.org/wiki/Q1" in text
+
+
+def test_a_name_added_by_hand_takes_its_gender_from_the_lexemes() -> None:
+    lib, fake = library()
+    teacher = Source("axiome:curriculum", "curriculum", SourceKind.USER, Reliability.LOW, "c")
+    lib.kernel.store.add_source(teacher)
+    assert lib.add_name("star", "étoile filante", "fr", teacher.id) == 1
+    assert lib.add_name("star", "étoile filante", "fr", teacher.id) == 0  # idempotent
+    assert lib.add_name("star", "shooting star", "en", teacher.id) == 1
+    words = {w.form: w for w in lib.kernel.store.words("fr") + lib.kernel.store.words("en")}
+    assert words["étoile filante"].gender == "f"  # "étoile" is feminine in Wikidata Lexemes
+    assert words["shooting star"].concept == "star"
+    calls = len(fake.calls)
+    lib.add_name("star", "étoile du soir", "fr", teacher.id)  # the gender is remembered
+    assert len(fake.calls) == calls
