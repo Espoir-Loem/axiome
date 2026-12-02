@@ -1,4 +1,7 @@
 PY ?= .venv/bin/python
+# Les fichiers temporaires restent dans le projet (ignoré par git).
+export TMPDIR := $(CURDIR)/tmp
+$(shell mkdir -p $(TMPDIR))
 
 .PHONY: help venv hooks lint format typecheck test cov determinism check run clean
 
