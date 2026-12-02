@@ -30,14 +30,14 @@ Un petit modèle (5 à 30 M de paramètres, entraîné de zéro) **propose** des
 - Référence : score sans modèle (budget identique) puis avec le modèle ; ablation avec ordre aléatoire de graine fixe.
 - Critères : taux de réussite à budget égal, nombre moyen d'essais, temps. Un modèle qui ne bat pas l'ordre actuel est écarté, et le résultat publié tel quel.
 
-## Calcul : décision du mainteneur
+## Calcul : local d'abord, adaptation automatique (décision du mainteneur, 2026-12-03)
 
-| Option | Coût | Limite |
-|---|---|---|
-| CPU local | 0 | Modèles de 1 à 5 M de paramètres, RAM très juste |
-| GPU loué à l'heure | à budgéter | 30 M à quelques centaines de M de paramètres, entraînement reproductible |
+Axiome doit tourner sur la machine du mainteneur, sans GPU loué, et s'adapter seul à la puissance disponible. Conséquences :
 
-Le choix détermine la taille du modèle. L'ADR de dépendances d'entraînement (PyTorch ou JAX, hors exécution) reste à écrire avant tout code.
+- **Profil de capacité** : au démarrage, mesure déterministe de la RAM libre et du nombre de cœurs (lecture de `/proc`, pas de benchmark aléatoire). Le profil choisit la taille du modèle chargé (int8), la largeur du parallélisme et le budget de recherche. Un profil identique donne un comportement identique.
+- **Échelle de modèles** : de 1 à quelques M de paramètres sur une petite machine, davantage si la RAM le permet. Le même code, les mêmes tests, des poids de tailles différentes.
+- **Calcul exact d'abord** : le cœur du projet reste le calcul et le raisonnement mathématique (M5). Le modèle appris ne sert qu'à ordonner des candidats que le vérificateur exact tranche.
+- **Entraînement local** : en NumPy, par petits lots, sur le jeu de données vérifié ; la RAM libre mesurée (environ 1 Go) borne la taille. Aucune dépense externe.
 
 ## Hors périmètre
 
@@ -45,6 +45,6 @@ Génération libre de code long, autres langages (ADR-0011), tout modèle pré-e
 
 ## Questions ouvertes
 
-1. Budget de calcul accepté (CPU seul ou GPU loué) ?
+1. Seuils exacts du profil de capacité (RAM, cœurs) et tailles de modèle associées.
 2. Liste des dépôts de corpus et leur licence, à valider un à un.
 3. Format du jeu de données versionné (taille, hébergement) : voir RFC-0004.
