@@ -10,6 +10,9 @@ rules of RFC-0002 are applied literally:
 * the environment is rebuilt from scratch: no ``AXIOME_*`` variable, no
   secret, no proxy survives; ``PYTHONHASHSEED=0`` and ``TZ=UTC`` make runs
   reproducible;
+* results may be cached by content hash (tree, overlay, command, limits,
+  interpreter version). The cache is never a source of truth: a corrupt entry
+  is recomputed and rewritten, and timeouts or degraded runs are never stored;
 * the network is cut with ``unshare -n`` when the platform allows it. When it
   does not, the report says ``degraded_network``: nothing is silently claimed
   to be isolated.
@@ -17,13 +20,15 @@ rules of RFC-0002 are applied literally:
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import cache
 from importlib import import_module
 from pathlib import Path
@@ -76,20 +81,114 @@ def run(
     *,
     isolate_network: bool = True,
     overlay: Mapping[str, str] | None = None,
+    cache: bool = True,
+    cache_dir: str | Path | None = None,
 ) -> SandboxResult:
     """Run ``command`` in a temporary copy of ``root`` and report the outcome.
 
     ``overlay`` writes files into the copy only (used by the generation search);
-    the original tree is never touched.
+    the original tree is never touched. ``cache=False`` disables the result
+    cache; ``cache_dir`` overrides ``$TMPDIR/axiome-sandbox-cache``.
     """
     settings = limits or SandboxLimits()
     source = Path(root)
     if not source.is_dir():
         raise CodeError("code.not_a_directory", path=str(root))
+    entry: Path | None = None
+    if cache:
+        directory = Path(cache_dir) if cache_dir else default_cache_dir()
+        key = cache_key(source, command, settings, isolate_network, overlay or {})
+        entry = directory / f"{key}.json"
+        hit = _load(entry)
+        if hit is not None:
+            return hit
+    result = _run_uncached(source, command, settings, isolate_network, overlay or {})
+    if entry is not None and _cacheable(result):
+        _store(entry, result)
+    return result
+
+
+def default_cache_dir() -> Path:
+    """``$TMPDIR/axiome-sandbox-cache`` (system temporary directory otherwise)."""
+    return Path(tempfile.gettempdir()) / "axiome-sandbox-cache"
+
+
+def cache_key(
+    root: Path,
+    command: Sequence[str],
+    limits: SandboxLimits,
+    isolate_network: bool,
+    overlay: Mapping[str, str],
+) -> str:
+    """SHA-256 of everything that can change the outcome of a run.
+
+    The copied tree is part of the key: hashing only the overlay would serve a
+    stale result as soon as a file of the repository changed.
+    """
+    digest = hashlib.sha256()
+
+    def feed(*parts: bytes) -> None:
+        for part in parts:
+            digest.update(len(part).to_bytes(8, "big"))
+            digest.update(part)
+
+    feed(sys.version.encode(), json.dumps([list(command), asdict(limits)]).encode())
+    feed(b"net" if isolate_network else b"nonet")
+    for label, files in (("tree", _tree_files(root)), ("overlay", sorted(overlay.items()))):
+        feed(label.encode())
+        for relative, content in files:
+            feed(relative.encode(), content if isinstance(content, bytes) else content.encode())
+    return digest.hexdigest()
+
+
+def _tree_files(root: Path) -> list[tuple[str, bytes]]:
+    files: list[tuple[str, bytes]] = []
+    for directory, names, filenames in os.walk(root):
+        names[:] = sorted(n for n in names if n not in _ignore(directory, names))
+        for name in sorted(set(filenames) - _ignore(directory, filenames)):
+            path = Path(directory) / name
+            try:
+                data = path.read_bytes()
+            except OSError:
+                data = b"<unreadable>"
+            files.append((path.relative_to(root).as_posix(), data))
+    return files
+
+
+def _cacheable(result: SandboxResult) -> bool:
+    return not result.timed_out and not result.degraded_network
+
+
+def _load(entry: Path) -> SandboxResult | None:
+    try:
+        data = json.loads(entry.read_text(encoding="utf-8"))
+        result = SandboxResult(**data)
+    except (OSError, ValueError, TypeError):
+        return None
+    return result if _cacheable(result) else None
+
+
+def _store(entry: Path, result: SandboxResult) -> None:
+    try:
+        entry.parent.mkdir(parents=True, exist_ok=True)
+        staging = entry.with_suffix(f".{os.getpid()}.tmp")
+        staging.write_text(json.dumps(asdict(result), sort_keys=True), encoding="utf-8")
+        staging.replace(entry)
+    except OSError:  # pragma: no cover - a read-only cache must not break a run
+        return
+
+
+def _run_uncached(
+    source: Path,
+    command: Sequence[str],
+    settings: SandboxLimits,
+    isolate_network: bool,
+    overlay: Mapping[str, str],
+) -> SandboxResult:
     with tempfile.TemporaryDirectory(prefix="axiome-sandbox-") as temporary:
         work = Path(temporary) / "tree"
         shutil.copytree(source, work, ignore=_ignore)
-        _write_overlay(work, overlay or {})
+        _write_overlay(work, overlay)
         return _execute(work, command, settings, isolate_network)
 
 
@@ -100,10 +199,20 @@ def run_tests(
     *,
     isolate_network: bool = True,
     overlay: Mapping[str, str] | None = None,
+    cache: bool = True,
+    cache_dir: str | Path | None = None,
 ) -> SandboxResult:
     """Run the project's tests (pytest) in the sandbox; all of them by default."""
     command = [sys.executable, "-m", "pytest", "-q", *targets]
-    return run(root, command, limits, isolate_network=isolate_network, overlay=overlay)
+    return run(
+        root,
+        command,
+        limits,
+        isolate_network=isolate_network,
+        overlay=overlay,
+        cache=cache,
+        cache_dir=cache_dir,
+    )
 
 
 def _write_overlay(work: Path, overlay: Mapping[str, str]) -> None:
