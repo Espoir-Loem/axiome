@@ -22,7 +22,7 @@ Un petit modèle (5 à 30 M de paramètres, entraîné de zéro) **propose** des
 1. **Données vérifiables, sans modèle externe.** Corpus de code sous licence permissive (bibliothèque standard Python sous licence PSF, dépôts du mainteneur, paquets MIT/BSD choisis un à un et listés avec leur licence). Paires « code cassé → code correct » fabriquées par mutation inverse de code dont les tests passent ; chaque paire est contrôlée par le bac à sable avant d'entrer dans le jeu d'entraînement.
 2. **Tâche étroite d'abord.** Classer ou proposer des éditions locales (quelle ligne, quel opérateur, quel identifiant, quelle insertion) plutôt que générer librement du texte. Le modèle remplace l'ordre arbitraire des candidats de `generate.py` par un ordre appris : même vérification, bien moins d'essais.
 3. **Auto-amélioration contrôlée.** Chaque patch vérifié par les tests devient une nouvelle paire d'entraînement. Aucune donnée n'est jamais générée par un autre modèle.
-4. **Déterminisme.** Graine fixe, pas de GPU non déterministe, poids versionnés et figés par SHA-256, inférence en NumPy (int8). L'entraînement a le droit d'utiliser un outil de développement hors dépendances d'exécution (voir ADR à écrire).
+4. **Déterminisme.** Graine fixe, pas de GPU non déterministe, poids versionnés et figés par SHA-256, inférence en NumPy (int8). L'entraînement et l'inférence utilisent **NumPy seul** et le moteur de tenseurs et d'autodifférentiation maison (ADR-0003, extra `axiome[neural]`) : ni PyTorch ni JAX.
 
 ## Mesure (fixée avant tout entraînement)
 
