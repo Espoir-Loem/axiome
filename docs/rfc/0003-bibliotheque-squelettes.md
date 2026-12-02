@@ -1,6 +1,6 @@
 # RFC-0003 : Bibliothèque de squelettes guidée par les échecs
 
-- **Statut** : En revue
+- **Statut** : Acceptée (2026-12-03, par le mainteneur)
 - **Date** : 2026-11-20
 - **Jalon** : M7.9 (proposé)
 - **Dépend de** : RFC-0002 (M7.8)
