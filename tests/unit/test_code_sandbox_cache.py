@@ -121,15 +121,17 @@ def test_timeout_is_not_cached(tmp_path: Path, launches: list[int]) -> None:
     assert not list(cache.glob("*.json"))
 
 
-def test_degraded_result_is_not_cached(
+def test_degraded_result_is_cached_under_its_own_key(
     tmp_path: Path, launches: list[int], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(sandbox, "_can_unshare", lambda: False)
     root, cache = _tree(tmp_path), tmp_path / "cache"
+    monkeypatch.setattr(sandbox, "_can_unshare", lambda: False)
+    degraded_key = cache_key(root, COMMAND, SandboxLimits(), True, {})
     for _ in range(2):
         assert run(root, COMMAND, cache_dir=cache).degraded_network
-    assert len(launches) == 2
-    assert not list(cache.glob("*.json"))
+    assert len(launches) == 1
+    monkeypatch.setattr(sandbox, "_can_unshare", lambda: True)
+    assert cache_key(root, COMMAND, SandboxLimits(), True, {}) != degraded_key
 
 
 def test_default_cache_dir_follows_tmpdir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

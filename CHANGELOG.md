@@ -4,7 +4,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 
 ## [Non publié]
 ### Modifié (performance, bac à sable)
-- Le bac à sable met en cache ses résultats par empreinte SHA-256 (arbre copié, overlay trié, commande, limites, `sys.version`) dans `$TMPDIR/axiome-sandbox-cache` ; désactivable (`cache=False`). Délais dépassés et exécutions dégradées ne sont jamais stockés, une entrée corrompue est recalculée. Cinq relances identiques : 6,28 s → 1,33 s.
+- Le bac à sable met en cache ses résultats par empreinte SHA-256 (arbre copié, overlay trié, commande, limites, `sys.version`) dans `$TMPDIR/axiome-sandbox-cache` ; désactivable (`cache=False`). Les délais dépassés ne sont jamais stockés (les exécutions dégradées le sont, sous une clé qui dépend de la disponibilité de `unshare`), une entrée corrompue est recalculée. Cinq relances identiques : 6,28 s → 1,33 s.
 
 ### Ajouté (évaluation, M7.8)
 - Le harnais de rejeu peut lire `depth` et `extra_targets` depuis un manifeste et transmettre ces réglages à la génération. Le corpus livré garde les valeurs par défaut : le score reste **0/3**, y compris avec `depth: 2`, les fichiers `.py` supplémentaires et un budget porté à 16. La composition ne suffit donc pas encore à reproduire de vrais correctifs ; le harnais permet désormais de le mesurer sans présumer du résultat.

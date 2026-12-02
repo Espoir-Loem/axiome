@@ -12,7 +12,8 @@ rules of RFC-0002 are applied literally:
   reproducible;
 * results may be cached by content hash (tree, overlay, command, limits,
   interpreter version). The cache is never a source of truth: a corrupt entry
-  is recomputed and rewritten, and timeouts or degraded runs are never stored;
+  is recomputed and rewritten, timeouts are never stored, and degraded runs are
+  keyed by unshare availability;
 * the network is cut with ``unshare -n`` when the platform allows it. When it
   does not, the report says ``degraded_network``: nothing is silently claimed
   to be isolated.
@@ -133,7 +134,7 @@ def cache_key(
             digest.update(part)
 
     feed(sys.version.encode(), json.dumps([list(command), asdict(limits)]).encode())
-    feed(b"net" if isolate_network else b"nonet")
+    feed(b"net" if isolate_network else b"nonet", b"unshare" if _can_unshare() else b"nounshare")
     for label, files in (("tree", _tree_files(root)), ("overlay", sorted(overlay.items()))):
         feed(label.encode())
         for relative, content in files:
@@ -156,7 +157,7 @@ def _tree_files(root: Path) -> list[tuple[str, bytes]]:
 
 
 def _cacheable(result: SandboxResult) -> bool:
-    return not result.timed_out and not result.degraded_network
+    return not result.timed_out
 
 
 def _load(entry: Path) -> SandboxResult | None:
