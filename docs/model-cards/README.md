@@ -7,4 +7,7 @@ Chaque réseau de neurones entraîné (à partir de M2) aura une fiche indiquant
 - les métriques par banc d'essai dans `evals/` ;
 - les limites, biais connus et modes d'échec.
 
-Aucune fiche pour l'instant : M1 ne contient aucun réseau.
+Aucune fiche de réseau pour l'instant : M1 ne contient aucun réseau.
+
+La mémoire de connaissances livrée avec Axiome a la sienne, sur le même modèle (données, licences,
+taille, empreinte, scores par banc, limites) : [`axiome-memory.md`](axiome-memory.md).

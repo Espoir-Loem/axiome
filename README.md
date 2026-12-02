@@ -79,6 +79,12 @@ axiome --learn "trou noir" --learn "étoile"
 
 Wikimedia limite le débit des clients qui ne donnent pas de contact. Pour un apprentissage plus rapide, ajoutez une adresse ou une URL de contact au User-Agent : `AXIOME_CONTACT="vous@exemple.org"`. Rien n'est envoyé si la variable est vide. Détails : [ADR-0008](docs/adr/0008-wikidata.md).
 
+### Mémoire livrée et entraînement
+
+Axiome démarre avec une mémoire versionnée dans le dépôt ([`src/axiome/data/memory/`](src/axiome/data/memory/)) : des classes, des faits et des noms appris de Wikidata (CC0) sur une liste de sujets que le mainteneur choisit. Elle est vérifiée par une empreinte SHA-256 avant chargement, ajoutée à votre base sans jamais rien écraser, et désactivable avec `AXIOME_MEMORY=off`. Votre base personnelle n'en fait jamais partie.
+
+Ce n'est pas un entraînement de réseau de neurones : il n'y en a pas, et aucun modèle pré-entraîné n'est utilisé. C'est une base de connaissances produite de façon reproductible (même commit, même mémoire), contre un banc de test gelé avant l'entraînement. Le détail et les limites : [`training/`](training/README.md), [RFC-0004](docs/rfc/0004-entrainement-et-memoire-versionnee.md), [fiche](docs/model-cards/).
+
 ## État du projet
 
 | Jalon | Contenu | État |
