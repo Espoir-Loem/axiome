@@ -1,11 +1,17 @@
 """Immutable skeleton catalogue (RFC-0003, M7.9.1).
 
 A skeleton is a declared piece of data: a trigger over the test diagnostics, a
-reason, and an insertion function that works on a *copy* of a module's text,
-line by line (no ``ast.unparse``). The engine only sees diagnostics, never the
-expected patch, and never derives a value from a test assertion. A skeleton
-that does not match produces no candidate; a match yields at most ``MAX_K``.
-Candidates are only proposals: the sandbox tests decide (RFC-0002).
+reason, and an insertion function that works on a *copy* of a module's text.
+Insertion is textual (the block is appended to the original text, keeping its
+line separator), not AST-based: ``ast.unparse`` would drop comments. The engine
+only sees diagnostics, never the expected patch, and never derives a value from
+a test assertion. A skeleton that does not match produces no candidate; a match
+yields at most ``MAX_K``. Candidates are only proposals: the sandbox tests decide
+(RFC-0002).
+
+Scope of this first step: only the local-definition skeletons. The edit-distance
+skeleton, the match-bonus skeleton and the ``X(...)`` call trigger of RFC-0003
+are deferred to the following PRs.
 """
 
 from __future__ import annotations
@@ -16,7 +22,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 MAX_K = 2
-_IMPORT_TRIGGER = r"cannot import name '(?P<name>[A-Za-z_][A-Za-z0-9_]*)'"
+# pytest format: ImportError: cannot import name 'X' from 'module' (path)
+_IMPORT_TRIGGER = (
+    r"cannot import name '(?P<name>[A-Za-z_][A-Za-z0-9_]*)' from '(?P<module>[A-Za-z0-9_.]+)'"
+)
+_SEPARATOR = re.compile(r"\r\n|\n|\r")
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,9 +34,9 @@ class Squelette:
     """A declared skeleton: stable id, diagnostic trigger, reason, insertion."""
 
     id: str
-    declencheur: str  # regex over diagnostics, with a named group ``name``
+    declencheur: str  # regex over diagnostics, with named groups ``name`` and ``module``
     raison: str
-    insere: Callable[[tuple[str, ...], str], tuple[str, ...]]
+    insere: Callable[[str, str], str]  # (module text, name) -> new module text
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,64 +48,71 @@ class Candidat:
     text: str
 
 
-def _append(lines: tuple[str, ...], body: tuple[str, ...]) -> tuple[str, ...]:
-    """Append a block at the end of the module, after a two-line gap."""
-    kept = list(lines)
-    while kept and not kept[-1].strip():
-        kept.pop()
-    gap = ["", ""] if kept else []
-    return (*kept, *gap, *body)
+def _append(source: str, body: tuple[str, ...]) -> str:
+    """Append a block after the original text, keeping its line separator."""
+    match = _SEPARATOR.search(source)
+    sep = match.group(0) if match else "\n"
+    base = source.rstrip("\r\n")
+    block = sep.join(body) + sep
+    return base + sep * 3 + block if base else block
 
 
-def _definition(returns: str) -> Callable[[tuple[str, ...], str], tuple[str, ...]]:
-    def insere(lines: tuple[str, ...], name: str) -> tuple[str, ...]:
-        return _append(lines, (f"def {name}(value=None):", f"    return {returns}"))
+def _definition(returns: str) -> Callable[[str, str], str]:
+    def insere(source: str, name: str) -> str:
+        return _append(source, (f"def {name}(*args, **kwargs):", f"    return {returns}"))
 
     return insere
 
 
-_CATALOGUE: tuple[Squelette, ...] = (
-    Squelette(
-        id="definition_locale_identite",
-        declencheur=_IMPORT_TRIGGER,
-        raison="A missing name can be a pass-through helper returning its argument.",
-        insere=_definition("value"),
-    ),
-    Squelette(
-        id="definition_locale_longueur",
-        declencheur=_IMPORT_TRIGGER,
-        raison="A missing name can be a size helper returning the argument length.",
-        insere=_definition("len(value)"),
-    ),
-    Squelette(
-        id="definition_locale_nulle",
-        declencheur=_IMPORT_TRIGGER,
-        raison="A missing name can be a neutral default helper returning None.",
-        insere=_definition("None"),
-    ),
+CATALOGUE: tuple[Squelette, ...] = tuple(
+    sorted(
+        (
+            Squelette(
+                id="definition_locale_identite",
+                declencheur=_IMPORT_TRIGGER,
+                raison="A missing name can be a pass-through helper returning its argument.",
+                insere=_definition("args[0] if args else None"),
+            ),
+            Squelette(
+                id="definition_locale_longueur",
+                declencheur=_IMPORT_TRIGGER,
+                raison="A missing name can be a size helper returning the argument length.",
+                insere=_definition("len(args[0]) if args else 0"),
+            ),
+        ),
+        key=lambda s: s.id,
+    )
 )
-
-CATALOGUE: tuple[Squelette, ...] = tuple(sorted(_CATALOGUE, key=lambda s: s.id))
 
 
 def _defined_names(tree: ast.Module) -> frozenset[str]:
+    """Every name bound anywhere in the module (conservative: nested ones count)."""
     names: set[str] = set()
-    for node in tree.body:
+    for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
             names.add(node.name)
-        elif isinstance(node, ast.Assign):
-            names.update(t.id for t in node.targets if isinstance(t, ast.Name))
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            names.add(node.target.id)
+        elif isinstance(node, ast.Import):
+            names.update((a.asname or a.name.split(".")[0]) for a in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            names.update((a.asname or a.name) for a in node.names)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            names.add(node.id)
     return frozenset(names)
 
 
-def propose(source: str, diagnostics: str, *, k: int = MAX_K) -> tuple[Candidat, ...]:
+def propose(
+    source: str,
+    diagnostics: str,
+    *,
+    module: str | None = None,
+    k: int = MAX_K,
+) -> tuple[Candidat, ...]:
     """Return at most ``min(k, MAX_K)`` candidates for ``source``.
 
-    ``source`` is never modified (strings are immutable and the work is done on
-    a line tuple). An unparsable source, an already defined name or a trigger
-    that does not match give no candidate. Order: skeleton id, then name.
+    ``source`` is never modified. When ``module`` is given, only diagnostics that
+    name that module are used; otherwise any module is accepted. An unparsable
+    source, an already bound name or a trigger that does not match give no
+    candidate. Order: names sorted and deduplicated, then skeleton id.
     """
     limit = max(0, min(k, MAX_K))
     if limit == 0:
@@ -104,14 +121,14 @@ def propose(source: str, diagnostics: str, *, k: int = MAX_K) -> tuple[Candidat,
         defined = _defined_names(ast.parse(source))
     except SyntaxError:
         return ()
-    lines = tuple(source.splitlines())
     out: list[Candidat] = []
-    for sq in CATALOGUE:
-        names = sorted({m.group("name") for m in re.finditer(sq.declencheur, diagnostics)})
-        for name in names:
-            if name in defined:
+    for name in _wanted_names(diagnostics, module):
+        if name in defined:
+            continue
+        for sq in CATALOGUE:
+            if not _matches(sq, diagnostics, name, module):
                 continue
-            text = "\n".join(sq.insere(lines, name)) + "\n"
+            text = sq.insere(source, name)
             try:
                 ast.parse(text)
             except SyntaxError:
@@ -120,3 +137,22 @@ def propose(source: str, diagnostics: str, *, k: int = MAX_K) -> tuple[Candidat,
             if len(out) == limit:
                 return tuple(out)
     return tuple(out)
+
+
+def _hits(sq: Squelette, diagnostics: str, module: str | None) -> set[str]:
+    return {
+        m.group("name")
+        for m in re.finditer(sq.declencheur, diagnostics)
+        if module is None or m.group("module") == module
+    }
+
+
+def _wanted_names(diagnostics: str, module: str | None) -> tuple[str, ...]:
+    found: set[str] = set()
+    for sq in CATALOGUE:
+        found |= _hits(sq, diagnostics, module)
+    return tuple(sorted(found))
+
+
+def _matches(sq: Squelette, diagnostics: str, name: str, module: str | None) -> bool:
+    return name in _hits(sq, diagnostics, module)
