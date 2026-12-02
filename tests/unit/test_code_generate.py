@@ -5,6 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from axiome.code.generate import (
     ACCEPTED,
@@ -280,3 +282,80 @@ def test_failure_diagnostics_reorder_candidates_without_changing_mutations(
     assert guided.status == ACCEPTED
     assert "+    return 1" in guided.patch
     assert "def wanted" in guided.patch
+
+
+# --- skeleton wiring (RFC-0003, PR5) -------------------------------------------------
+
+IMPORT_DIAGNOSTICS = "ImportError: cannot import name 'identity' from 'helper' (/tmp/x/helper.py)"
+SKEL_HELPER = "VALUE = 1\n"
+SKEL_MAIN = "from helper import identity\n\n\ndef run(n):\n    return identity(n)\n"
+SKEL_TEST = "from main import run\n\n\ndef test_run():\n    assert run(3) == 3\n"
+
+
+def skeleton_project(tmp_path: Path, test: str = SKEL_TEST) -> Path:
+    (tmp_path / "helper.py").write_text(SKEL_HELPER, encoding="utf-8")
+    (tmp_path / "main.py").write_text(SKEL_MAIN, encoding="utf-8")
+    (tmp_path / "test_main.py").write_text(test, encoding="utf-8")
+    return tmp_path
+
+
+def test_untriggered_skeleton_consumes_no_budget(tmp_path: Path) -> None:
+    root = project(tmp_path)
+    plain = generate(root, "mod.py", ("test_mod.py",), budget=50)
+    with_diag = generate(
+        root, "mod.py", ("test_mod.py",), budget=50, diagnostics="AssertionError: 5 == 4"
+    )
+    assert [a.patch for a in with_diag.attempts] == [a.patch for a in plain.attempts]
+    assert with_diag.patch == plain.patch
+
+
+def test_skeleton_is_accepted_only_when_tests_pass(tmp_path: Path) -> None:
+    root = skeleton_project(tmp_path)
+    result = generate(
+        root, "helper.py", ("test_main.py",), diagnostics=IMPORT_DIAGNOSTICS, budget=20
+    )
+    assert result.status == ACCEPTED
+    assert result.attempts[-1].passed
+    assert all(not a.passed for a in result.attempts[:-1])
+    assert "+def identity(" in result.patch
+
+
+def test_skeleton_rejected_when_tests_still_fail(tmp_path: Path) -> None:
+    wrong = SKEL_TEST.replace("== 3", "== 99")
+    root = skeleton_project(tmp_path, wrong)
+    result = generate(
+        root, "helper.py", ("test_main.py",), diagnostics=IMPORT_DIAGNOSTICS, budget=20
+    )
+    assert result.status != ACCEPTED
+    assert result.patch == ""
+    assert any("def identity" in a.patch for a in result.attempts)
+    assert all(not a.passed for a in result.attempts)
+
+
+def test_skeletons_come_after_local_mutations_and_share_the_budget(tmp_path: Path) -> None:
+    root = skeleton_project(tmp_path)
+    free = generate(root, "helper.py", ("test_main.py",), diagnostics=IMPORT_DIAGNOSTICS)
+    skeleton_at = next(a.index for a in free.attempts if "def identity" in a.patch)
+    assert skeleton_at >= 1  # the local mutation of ``VALUE = 1`` is tried first
+    tight = generate(
+        root, "helper.py", ("test_main.py",), diagnostics=IMPORT_DIAGNOSTICS, budget=skeleton_at
+    )
+    assert tight.status == BUDGET_EXHAUSTED
+    assert len(tight.attempts) == skeleton_at
+    assert all("def identity" not in a.patch for a in tight.attempts)
+
+
+@settings(
+    max_examples=15, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]
+)
+@given(seed=st.integers(min_value=0, max_value=5))
+def test_same_diagnostics_give_the_same_patch(
+    seed: int, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    root = skeleton_project(tmp_path_factory.mktemp("skel"))
+    runs = [
+        generate(root, "helper.py", ("test_main.py",), diagnostics=IMPORT_DIAGNOSTICS, seed=seed)
+        for _ in range(2)
+    ]
+    assert runs[0].patch == runs[1].patch
+    assert runs[0].status == runs[1].status

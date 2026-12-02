@@ -23,6 +23,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from axiome.code import squelettes
 from axiome.code.sandbox import SandboxLimits, run_tests
 from axiome.core.errors import CodeError, CodeSyntaxError
 
@@ -112,19 +113,14 @@ def generate(
         raise CodeError("code.bad_depth", value=depth)
     base = Path(root)
     paths = (target, *(path for path in extra_targets if path != target))
-    originals: dict[str, str] = {}
-    for path in paths:
-        source = base / path
-        if not source.is_file():
-            raise CodeError("code.unknown_file", path=path)
-        originals[path] = source.read_text(encoding="utf-8")
+    originals = _read_targets(base, paths)
     attempts: list[Attempt] = []
     terms = _diagnostic_terms(diagnostics)
     states = deque([_State(originals, frozenset(), 0)])
     seen = {_key(originals)}
     while states:
         state = states.popleft()
-        for child in _children(state, paths, seed, seen, terms):
+        for child in _children(state, paths, seed, seen, terms, diagnostics=diagnostics):
             if len(attempts) >= budget:
                 return GenerationResult(BUDGET_EXHAUSTED, "", tuple(attempts), seed, budget)
             patch = _combined_patch(originals, child.files)
@@ -145,6 +141,16 @@ def generate(
     return GenerationResult(BUDGET_EXHAUSTED, "", tuple(attempts), seed, budget)
 
 
+def _read_targets(base: Path, paths: tuple[str, ...]) -> dict[str, str]:
+    originals: dict[str, str] = {}
+    for path in paths:
+        source = base / path
+        if not source.is_file():
+            raise CodeError("code.unknown_file", path=path)
+        originals[path] = source.read_text(encoding="utf-8")
+    return originals
+
+
 def _key(files: Mapping[str, str]) -> tuple[tuple[str, str], ...]:
     return tuple(sorted(files.items()))
 
@@ -155,8 +161,14 @@ def _children(
     seed: int,
     seen: set[tuple[tuple[str, str], ...]],
     terms: frozenset[str] = frozenset(),
+    *,
+    diagnostics: str = "",
 ) -> Iterator[_State]:
-    """Yield unseen states with one more edit, in a fixed order."""
+    """Yield unseen states with one more edit, in a fixed order.
+
+    The local mutations of a state come first; the skeleton insertions that its
+    diagnostics trigger come after them, so they only use what is left of the budget.
+    """
     for path in paths:
         skip = frozenset(lineno for edited, lineno in state.edited if edited == path)
         for candidate in _candidates(path, state.files[path], seed, skip, terms):
@@ -166,6 +178,42 @@ def _children(
                 continue
             seen.add(key)
             yield _State(files, state.edited | {(path, candidate.lineno)}, state.depth + 1)
+    yield from _skeleton_children(state, paths, seen, diagnostics)
+
+
+def _module_name(path: str) -> str:
+    """The dotted import name of a target file (``src/`` layout aware)."""
+    parts = Path(path).with_suffix("").parts
+    if parts and parts[0] == "src":
+        parts = parts[1:]
+    if parts and parts[-1] == "__init__":
+        parts = parts[:-1]
+    return ".".join(parts)
+
+
+def _skeleton_children(
+    state: _State,
+    paths: tuple[str, ...],
+    seen: set[tuple[tuple[str, str], ...]],
+    diagnostics: str,
+) -> Iterator[_State]:
+    """Yield unseen states that insert a skeleton triggered by the diagnostics.
+
+    Only the failing test output is given to the catalogue: a skeleton that does
+    not match yields nothing, so it never consumes budget. The sandbox verdict
+    alone decides acceptance, as for every other candidate.
+    """
+    if not diagnostics:
+        return
+    for path in paths:
+        module = _module_name(path)
+        for proposal in squelettes.propose(state.files[path], diagnostics, module=module):
+            files = {**state.files, path: proposal.text}
+            key = _key(files)
+            if key in seen:
+                continue
+            seen.add(key)
+            yield _State(files, state.edited, state.depth + 1)
 
 
 def _candidates(
