@@ -220,5 +220,15 @@
   "cli.opt_interpret": "send one sentence to the interpreter (ANTHROPIC_API_KEY), print the directive, then exit",
   "cli.opt_tools": "list the agent tools and their permissions, then exit",
   "interpret.bad_directive": "directive refused: {reason}",
-  "interpret.unavailable": "interpreter unavailable: {reason}"
+  "interpret.unavailable": "interpreter unavailable: {reason}",
+  "slash.unknown": "unknown command: {name}. Type /help.",
+  "slash.help": "commands: {commands}",
+  "slash.not_yet": "{name} is not available in this terminal yet.",
+  "slash.no_key": "no key: export {variable} in your shell, then run /connect again.",
+  "slash.connected": "connected: {name}. Only the test sentence \"hello\" was sent.",
+  "slash.connect_failed": "cannot connect ({detail}). Axiome stays on its local rules.",
+  "slash.disconnected": "disconnected: local rules.",
+  "slash.model_needs_connect": "run /connect first.",
+  "slash.local": "interpreter: local rules (nothing is sent).",
+  "slash.active": "interpreter: {name}"
 }
