@@ -1,0 +1,20 @@
+{"id": "code-requests-heldout-fr-001", "lang": "fr", "turn": "j'ai envie d'une fonction qui calcule le plus grand commun diviseur", "expect": {"entry": "gcd"}}
+{"id": "code-requests-heldout-fr-002", "lang": "fr", "turn": "écris une fonction qui renvoie le minimum d'une liste", "expect": {"entry": "minimum"}}
+{"id": "code-requests-heldout-fr-003", "lang": "fr", "turn": "je voudrais un programme qui calcule la factorielle", "expect": {"entry": "factorial"}}
+{"id": "code-requests-heldout-fr-004", "lang": "fr", "turn": "peux-tu coder la recherche dichotomique en python ?", "expect": {"entry": "binary_search"}}
+{"id": "code-requests-heldout-fr-005", "lang": "fr", "turn": "fais-moi une fonction qui retourne une chaîne à l'envers", "expect": {"entry": "reverse_string"}}
+{"id": "code-requests-heldout-fr-006", "lang": "fr", "turn": "une fonction pour savoir si une phrase est un palindrome", "expect": {"entry": "is_palindrome"}}
+{"id": "code-requests-heldout-fr-007", "lang": "fr", "turn": "génère une fonction qui retire les éléments en double d'une liste", "expect": {"entry": "unique_ordered"}}
+{"id": "code-requests-heldout-fr-008", "lang": "fr", "turn": "comment calculer la somme d'une liste en python ?", "expect": {"entry": "sum_list"}}
+{"id": "code-requests-heldout-fr-009", "lang": "fr", "turn": "écris une fonction en php qui trie un tableau", "expect": {"kind": "language"}}
+{"id": "code-requests-heldout-fr-010", "lang": "fr", "turn": "écris une fonction qui chiffre un message en César", "expect": {"kind": "unknown"}}
+{"id": "code-requests-heldout-fr-011", "lang": "fr", "turn": "c'est quoi la recherche dichotomique ?", "expect": {"kind": "not_code"}}
+{"id": "code-requests-heldout-fr-012", "lang": "fr", "turn": "quelle est la factorielle de 6 ?", "expect": {"kind": "not_code"}}
+{"id": "code-requests-heldout-en-013", "lang": "en", "turn": "write a function that tells whether a number is prime", "expect": {"entry": "is_prime"}}
+{"id": "code-requests-heldout-en-014", "lang": "en", "turn": "I'd like a function that computes the nth fibonacci number", "expect": {"entry": "fibonacci"}}
+{"id": "code-requests-heldout-en-015", "lang": "en", "turn": "how do I count how many times an item appears in a list in python?", "expect": {"entry": "count_occurrences"}}
+{"id": "code-requests-heldout-en-016", "lang": "en", "turn": "create a function to flatten nested lists", "expect": {"entry": "flatten"}}
+{"id": "code-requests-heldout-en-017", "lang": "en", "turn": "give me a python function returning the biggest element", "expect": {"entry": "maximum"}}
+{"id": "code-requests-heldout-en-018", "lang": "en", "turn": "write a function in go that reverses a string", "expect": {"kind": "language"}}
+{"id": "code-requests-heldout-en-019", "lang": "en", "turn": "write a function that sends an email", "expect": {"kind": "unknown"}}
+{"id": "code-requests-heldout-en-020", "lang": "en", "turn": "what is binary search?", "expect": {"kind": "not_code"}}

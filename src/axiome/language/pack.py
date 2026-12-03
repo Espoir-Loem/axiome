@@ -80,6 +80,8 @@ class LanguagePack:
     languages: Mapping[str, str]  # language name as typed ("anglais") -> code
     language_names: Mapping[str, str]  # code -> name, for answers
     continuers: frozenset[str]  # "et", "and": a message continuing the previous one
+    code_languages: Mapping[str, str]  # programming language as typed ("js") -> display name
+    code_language_marker: re.Pattern[str]  # "en python", "in rust": names the language
 
     def say(self, key: str, **slots: object) -> str:
         """Realize a sentence template; the first letter is capitalized."""
@@ -150,5 +152,7 @@ def load_pack(code: str) -> LanguagePack:
         languages=intents["languages"],
         language_names=intents["language_names"],
         continuers=frozenset(intents["continuers"]),
+        code_languages=intents["code_languages"],
+        code_language_marker=re.compile(intents["code_language_marker"]),
         disambiguation=re.compile(intents["disambiguation"]),
     )

@@ -12,9 +12,12 @@ from collections.abc import Callable, Generator, Iterator
 from dataclasses import replace
 from datetime import datetime, tzinfo
 
+from axiome.code.library import BY_ID
+from axiome.code.library import verify as run_properties
+from axiome.code.request import PYTHON
 from axiome.core.errors import ResearchError
 from axiome.dialogue.events import Done, Event, Say, Thinking
-from axiome.dialogue.layout import render
+from axiome.dialogue.layout import CODE, render
 from axiome.dialogue.level import ANY_DOMAIN, Level, LevelProfile
 from axiome.i18n import get_locale
 from axiome.kernel import Kernel
@@ -74,7 +77,6 @@ SOCIAL = {
     Intent.IDENTITY_AI: "identity_ai",
     Intent.HELP: "help",
     Intent.FORECAST: "forecast_unknown",
-    Intent.CODE_REQUEST: "code_not_yet",
     Intent.LAUGHTER: "laughter",
     Intent.FILLER: "filler",
     Intent.LIMITS: "limits",
@@ -134,6 +136,7 @@ class Session:
             Intent.WHY_LAST: self._why_last,
             Intent.MORE: self._more,
             Intent.TRANSLATE: self._translate,
+            Intent.WRITE_CODE: self._write_code,
         }
 
     # -- public ----------------------------------------------------------------
@@ -320,6 +323,44 @@ class Session:
         text = self.pack.say("translation", src=source, dst=word, lang=name)
         support = (f"{LEXICON_SOURCE}:{target}:{lexeme.concept}",)
         yield Claim(text, Status.PROVED, support, role=LEAD)
+
+    def _write_code(self, analysis: Analysis, level: Level) -> Step:
+        """A function from the library, run against its properties before it is shown."""
+        request = analysis.code
+        if request is None:
+            yield self.writer.social("not_understood")
+            return
+        if request.language != PYTHON:
+            yield self.writer.social("code_language", lang=request.language)
+            return
+        titles = {i: BY_ID[i].title(self.pack.code) for i in BY_ID}
+        if len(request.candidates) > 1:
+            names = [titles[i] for i in request.candidates]
+            yield self.writer.social("code_ambiguous", list=self.pack.join(names))
+            return
+        if not request.candidates:
+            yield self.writer.social("code_unknown", list=self.pack.join(sorted(titles.values())))
+            return
+        entry = BY_ID[request.candidates[0]]
+        if request.program:
+            yield self.writer.social("code_program_only")
+        what = entry.what(self.pack.code)
+        yield Claim(
+            self.pack.say("code_lead", title=entry.title(self.pack.code), what=what), factual=False
+        )
+        outcome = run_properties(entry, self.pack.code)
+        if outcome.available and not outcome.ok:
+            yield self.writer.social("code_failed", detail=outcome.detail or "?")
+            return
+        block = f"```python\n{entry.code(self.pack.code)}```"
+        yield Say(block, role=CODE)
+        support = (f"sandbox:{entry.id}",)
+        if outcome.ok:
+            text = self.pack.say("code_verified", n=outcome.passed)
+            yield Claim(text, Status.VERIFIED, support, role=NOTE)
+        else:
+            text = self.pack.say("code_unverified")
+            yield Claim(text, Status.UNVERIFIED, support, hedged=True, role=NOTE)
 
     def _pack(self, code: str) -> LanguagePack:
         """Another language's pack, with the words learned in that language."""
