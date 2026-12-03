@@ -12,3 +12,4 @@ Cycle : `Brouillon → En revue → Accepté → Implémenté` (ou `Rejeté`).
 | [0003](0003-bibliotheque-squelettes.md) | Bibliothèque de squelettes guidée par les échecs | Acceptée |
 | [0006](0006-modele-de-code-appris.md) | Modèle de code appris de zéro, proposé puis vérifié par les tests | En revue |
 | [0009](0009-interface-terminal.md) | Interface de terminal (TUI) pour le travail de développement | Proposée |
+| [0010](0010-equipe-d-agents.md) | Équipe d'agents spécialisés avec superviseur | Proposée |
