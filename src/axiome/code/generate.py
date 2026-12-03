@@ -17,9 +17,11 @@ from __future__ import annotations
 
 import ast
 import difflib
+import os
 import re
 from collections import deque
 from collections.abc import Iterator, Mapping
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -31,6 +33,9 @@ DEFAULT_BUDGET = 50
 ACCEPTED = "accepted"
 BUDGET_EXHAUSTED = "budget_exhausted"
 NO_CANDIDATES = "no_candidates"
+MAX_WORKERS = 6
+WORKER_MEMORY_KB = 300 * 1024
+MEMINFO = "/proc/meminfo"
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +100,7 @@ def generate(
     extra_targets: tuple[str, ...] = (),
     depth: int = 1,
     diagnostics: str = "",
+    workers: int = 1,
 ) -> GenerationResult:
     """Search at most ``budget`` deterministic patches and keep the first that passes.
 
@@ -109,14 +115,134 @@ def generate(
     definition, whose body comes from a closed set. Skeleton insertions are tried
     after the local mutations and share the same budget. No assertion and no
     expected value is ever read, and the tests alone decide acceptance.
+
+    ``workers`` > 1 runs the candidates of one state concurrently, in separate
+    processes (each sandbox has its own temporary directory). Results are read in
+    emission order and the search stops at the first accepted one, so the status,
+    the attempts and the patch are identical to the sequential run; speculative
+    runs past the first success are discarded.
     """
     if budget < 1:
         raise CodeError("code.bad_budget", value=budget)
     if depth < 1:
         raise CodeError("code.bad_depth", value=depth)
+    if workers < 1:
+        raise CodeError("code.bad_workers", value=workers)
     base = Path(root)
     paths = (target, *(path for path in extra_targets if path != target))
     originals = _read_targets(base, paths)
+    job = _Job(base, tests, limits, isolate_network)
+    pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
+    search = _Search(pool, job, originals, attempts, states, budget, depth, workers)
+    try:
+        while states:
+            state = states.popleft()
+            children = _children(state, paths, seed, seen, terms, diagnostics=diagnostics)
+            done = search.drain(children)
+            if done is not None:
+                return GenerationResult(
+                    done,
+                    attempts[-1].patch if done == ACCEPTED else "",
+                    tuple(attempts),
+                    seed,
+                    budget,
+                )
+    finally:
+        if pool is not None:
+            pool.shutdown(wait=True, cancel_futures=True)
+
+
+@dataclass(slots=True)
+class _Search:
+    """The mutable state of one search, shared by its batches."""
+
+    pool: ProcessPoolExecutor | None
+    job: _Job
+    originals: Mapping[str, str]
+    attempts: list[Attempt]
+    states: deque[_State]
+    budget: int
+    depth: int
+    workers: int
+
+    def drain(self, children: Iterator[_State]) -> str | None:
+        """Evaluate the children of one state in batches; return a final status or None."""
+        exhausted = False
+        while not exhausted:
+            pending: list[_State] = []
+            for child in children:
+                if len(self.attempts) + len(pending) >= self.budget:
+                    exhausted = True
+                    break
+                pending.append(child)
+                if len(pending) >= self.workers:
+                    break
+            if not pending:
+                break
+            outcomes = _evaluate_all(self.pool, self.job, [child.files for child in pending])
+            for child, (passed, report) in zip(pending, outcomes, strict=True):
+                patch = _combined_patch(self.originals, child.files)
+                self.attempts.append(Attempt(len(self.attempts), patch, passed, report))
+                if passed:
+                    return ACCEPTED
+                if child.depth < self.depth:
+                    self.states.append(child)
+        return BUDGET_EXHAUSTED if exhausted else None
+
+
+@dataclass(frozen=True, slots=True)
+class _Job:
+    """What every candidate run shares; picklable, so workers need no shared state."""
+
+    base: Path
+    tests: tuple[str, ...]
+    limits: SandboxLimits | None
+    isolate_network: bool
+
+
+def _evaluate(job: _Job, files: Mapping[str, str]) -> tuple[bool, str]:
+    outcome = run_tests(
+        job.base,
+        job.tests,
+        job.limits,
+        isolate_network=job.isolate_network,
+        overlay=dict(files),
+    )
+    return outcome.passed, outcome.report()
+
+
+def _evaluate_all(
+    pool: ProcessPoolExecutor | None, job: _Job, batch: list[Mapping[str, str]]
+) -> Iterator[tuple[bool, str]]:
+    """Evaluate a batch; ``map`` yields in submission order, whatever finishes first."""
+    if pool is None:
+        return (_evaluate(job, files) for files in batch)
+    return pool.map(_evaluate, [job] * len(batch), batch)
+
+
+def default_workers(meminfo: str | Path = MEMINFO) -> int:
+    """Workers the machine can afford: min(cores, free RAM / 300 MB, 6), at least 1."""
+    cores = os.cpu_count() or 1
+    try:
+        text = Path(meminfo).read_text(encoding="utf-8")
+    except OSError:
+        return 1
+    for line in text.splitlines():
+        if line.startswith("MemAvailable:"):
+            fields = line.split()
+            if len(fields) >= 2 and fields[1].isdigit():
+                return max(1, min(cores, int(fields[1]) // WORKER_MEMORY_KB, MAX_WORKERS))
+    return 1
+
+
+def _read_targets(base: Path, paths: tuple[str, ...]) -> dict[str, str]:
+    originals: dict[str, str] = {}
+    for path in paths:
+        source = base / path
+        if not source.is_file():
+            raise CodeError("code.unknown_file", path=path)
+        originals[path] = source.read_text(encoding="utf-8")
+    return originals
     attempts: list[Attempt] = []
     terms = _diagnostic_terms(diagnostics)
     states = deque([_State(originals, frozenset(), 0)])

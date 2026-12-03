@@ -101,6 +101,7 @@ def run_replay(
     *,
     budget: int = DEFAULT_BUDGET,
     isolate_network: bool = False,
+    workers: int = 1,
 ) -> ReplayReport:
     """Replay every case: revert, check the tests fail, then search."""
     repo = Path(repository)
@@ -121,6 +122,7 @@ def run_replay(
                 extra_targets=case.extra_targets,
                 diagnostics="\n".join((before.stdout, before.stderr)),
                 isolate_network=isolate_network,
+                workers=workers,
             )
         outcomes.append(ReplayOutcome(case, result.status, len(result.attempts)))
     return ReplayReport(tuple(outcomes))
