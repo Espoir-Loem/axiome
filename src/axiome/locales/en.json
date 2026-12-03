@@ -20,6 +20,7 @@
   "code.bad_budget": "invalid generation budget: {value} (at least 1)",
   "code.bad_diff": "unreadable diff: {detail}",
   "code.bad_depth": "invalid search depth: {value} (at least 1)",
+  "code.bad_workers": "invalid worker count: {value} (at least 1)",
   "code.bad_threshold": "invalid complexity threshold: {value} (positive integer expected)",
   "code.cli.finding": "{severity} {position}: {message}  |  {line}",
   "code.cli.no_findings": "No problem found.",
@@ -127,5 +128,9 @@
   "tell.rule_known": "Rule already known.",
   "where.constraint": "constraint '{name}'",
   "where.query": "query",
-  "where.rule": "rule '{rule}'"
+  "where.rule": "rule '{rule}'",
+  "neural.numpy_missing": "the neural module requires NumPy: install 'axiome[neural]'",
+  "neural.shape_error": "invalid operation '{op}': {detail}",
+  "neural.not_scalar": "backward() requires a scalar tensor (shape {shape})",
+  "neural.index_error": "index out of range in '{op}': {detail}"
 }

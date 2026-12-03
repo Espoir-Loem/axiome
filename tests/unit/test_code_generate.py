@@ -5,13 +5,17 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from axiome.code.generate import (
     ACCEPTED,
     BUDGET_EXHAUSTED,
     NO_CANDIDATES,
+    default_workers,
     generate,
 )
+from axiome.code.sandbox import SandboxLimits
 from axiome.core.errors import CodeError, CodeSyntaxError
 
 MOD = "def double(n):\n    return n + 3\n"
@@ -280,3 +284,141 @@ def test_failure_diagnostics_reorder_candidates_without_changing_mutations(
     assert guided.status == ACCEPTED
     assert "+    return 1" in guided.patch
     assert "def wanted" in guided.patch
+
+
+# --- skeleton wiring (RFC-0003, PR5) -------------------------------------------------
+
+IMPORT_DIAGNOSTICS = "ImportError: cannot import name 'identity' from 'helper' (/tmp/x/helper.py)"
+SKEL_HELPER = "VALUE = 1\n"
+SKEL_MAIN = "from helper import identity\n\n\ndef run(n):\n    return identity(n)\n"
+SKEL_TEST = "from main import run\n\n\ndef test_run():\n    assert run(3) == 3\n"
+
+
+def skeleton_project(tmp_path: Path, test: str = SKEL_TEST) -> Path:
+    (tmp_path / "helper.py").write_text(SKEL_HELPER, encoding="utf-8")
+    (tmp_path / "main.py").write_text(SKEL_MAIN, encoding="utf-8")
+    (tmp_path / "test_main.py").write_text(test, encoding="utf-8")
+    return tmp_path
+
+
+def test_untriggered_skeleton_consumes_no_budget(tmp_path: Path) -> None:
+    root = project(tmp_path)
+    plain = generate(root, "mod.py", ("test_mod.py",), budget=50)
+    with_diag = generate(
+        root, "mod.py", ("test_mod.py",), budget=50, diagnostics="AssertionError: 5 == 4"
+    )
+    assert [a.patch for a in with_diag.attempts] == [a.patch for a in plain.attempts]
+    assert with_diag.patch == plain.patch
+
+
+def test_skeleton_is_accepted_only_when_tests_pass(tmp_path: Path) -> None:
+    root = skeleton_project(tmp_path)
+    result = generate(
+        root, "helper.py", ("test_main.py",), diagnostics=IMPORT_DIAGNOSTICS, budget=20
+    )
+    assert result.status == ACCEPTED
+    assert result.attempts[-1].passed
+    assert all(not a.passed for a in result.attempts[:-1])
+    assert "+def identity(" in result.patch
+
+
+def test_skeleton_rejected_when_tests_still_fail(tmp_path: Path) -> None:
+    wrong = SKEL_TEST.replace("== 3", "== 99")
+    root = skeleton_project(tmp_path, wrong)
+    result = generate(
+        root, "helper.py", ("test_main.py",), diagnostics=IMPORT_DIAGNOSTICS, budget=20
+    )
+    assert result.status != ACCEPTED
+    assert result.patch == ""
+    assert any("def identity" in a.patch for a in result.attempts)
+    assert all(not a.passed for a in result.attempts)
+
+
+def test_skeletons_come_after_local_mutations_and_share_the_budget(tmp_path: Path) -> None:
+    root = skeleton_project(tmp_path)
+    free = generate(root, "helper.py", ("test_main.py",), diagnostics=IMPORT_DIAGNOSTICS)
+    skeleton_at = next(a.index for a in free.attempts if "def identity" in a.patch)
+    assert skeleton_at >= 1  # the local mutation of ``VALUE = 1`` is tried first
+    tight = generate(
+        root, "helper.py", ("test_main.py",), diagnostics=IMPORT_DIAGNOSTICS, budget=skeleton_at
+    )
+    assert tight.status == BUDGET_EXHAUSTED
+    assert len(tight.attempts) == skeleton_at
+    assert all("def identity" not in a.patch for a in tight.attempts)
+
+
+@settings(
+    max_examples=15, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]
+)
+@given(seed=st.integers(min_value=0, max_value=5))
+def test_same_diagnostics_give_the_same_patch(
+    seed: int, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    root = skeleton_project(tmp_path_factory.mktemp("skel"))
+    runs = [
+        generate(root, "helper.py", ("test_main.py",), diagnostics=IMPORT_DIAGNOSTICS, seed=seed)
+        for _ in range(2)
+    ]
+    assert runs[0].patch == runs[1].patch
+    assert runs[0].status == runs[1].status
+
+
+@pytest.mark.parametrize("workers", [2, 4])
+def test_parallel_equals_sequential_on_success(tmp_path: Path, workers: int) -> None:
+    root = project(tmp_path)
+    kwargs = {"budget": 10, "isolate_network": False}
+    base = generate(root, "mod.py", **kwargs)  # type: ignore[arg-type]
+    other = generate(root, "mod.py", workers=workers, **kwargs)  # type: ignore[arg-type]
+    assert other == base
+
+
+@pytest.mark.parametrize("workers", [1, 2, 4])
+def test_parallel_budget_and_depth_match_sequential(tmp_path: Path, workers: int) -> None:
+    root = tmp_path
+    (root / "mod.py").write_text(PAIR_SOURCE, encoding="utf-8")
+    (root / "test_mod.py").write_text(PAIR_TEST, encoding="utf-8")
+    kwargs = {"isolate_network": False, "depth": 2}
+    for budget in (3, 40):
+        base = generate(root, "mod.py", budget=budget, **kwargs)  # type: ignore[arg-type]
+        other = generate(root, "mod.py", budget=budget, workers=workers, **kwargs)  # type: ignore[arg-type]
+        assert other == base
+
+
+def test_a_timing_out_candidate_keeps_the_order(tmp_path: Path) -> None:
+    (tmp_path / "mod.py").write_text("N = 2\n\n\ndef f():\n    return N + 1\n", encoding="utf-8")
+    (tmp_path / "test_mod.py").write_text(
+        "import mod\n\n\ndef test_f():\n    assert mod.f() == 4\n", encoding="utf-8"
+    )
+    limits = SandboxLimits(timeout_seconds=20.0)
+    base = generate(tmp_path, "mod.py", budget=12, isolate_network=False, limits=limits)
+    other = generate(tmp_path, "mod.py", budget=12, isolate_network=False, limits=limits, workers=3)
+    assert other == base
+    assert [a.index for a in other.attempts] == list(range(len(other.attempts)))
+
+
+def test_bad_workers_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(CodeError) as match:
+        generate(project(tmp_path), "mod.py", workers=0)
+    assert match.value.args[0] == "code.bad_workers"
+
+
+def test_default_workers_reads_cores_and_free_memory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    meminfo = tmp_path / "meminfo"
+
+    def at(available_kb: int) -> int:
+        meminfo.write_text(f"MemTotal: 99999999 kB\nMemAvailable: {available_kb} kB\n")
+        return default_workers(meminfo)
+
+    monkeypatch.setattr("os.cpu_count", lambda: 16)
+    assert at(10 * 1024 * 1024) == 6
+    assert at(1000 * 1024) == 3
+    assert at(100 * 1024) == 1
+    monkeypatch.setattr("os.cpu_count", lambda: 2)
+    assert at(10 * 1024 * 1024) == 2
+    monkeypatch.setattr("os.cpu_count", lambda: None)
+    assert at(10 * 1024 * 1024) == 1
+    meminfo.write_text("MemTotal: 5 kB\n")
+    assert default_workers(meminfo) == 1
+    assert default_workers(tmp_path / "missing") == 1

@@ -3,6 +3,17 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publié]
+### Ajouté (performance, profil de capacité)
+- `generate(..., workers=N)` évalue en parallèle (processus, un répertoire de bac à sable distinct par exécution) les candidats d'un même état de la recherche en largeur. Les résultats sont lus dans l'ordre d'émission et la recherche s'arrête au premier candidat accepté dans cet ordre : statut, `attempts` et patch sont identiques à l'exécution séquentielle ; les exécutions spéculatives au-delà du premier succès sont jetées. Défaut `workers=1` : rien ne change. `default_workers()` donne `min(cœurs, RAM libre // 300 Mo, 6)`, au moins 1, depuis `os.cpu_count()` et `MemAvailable`. `run_replay` accepte `workers`.
+
+### Ajouté (squelettes, RFC-0003)
+- La génération essaie les squelettes de définition locale quand les diagnostics de l'échec initial les déclenchent. Les insertions viennent après les mutations locales de l'état, partagent le budget unique et ne coûtent rien si aucun squelette ne correspond. Seul le verdict du bac à sable accepte un patch ; aucune assertion n'est transmise au moteur. `_skeleton_children` est extrait pour ne pas alourdir `generate`.
+### Ajouté (neural, premier pas)
+- **Moteur de tenseurs et d'autodifférentiation en mode inverse** (`axiome.neural.tensor`), en NumPy seul (ADR-0003, RFC-0006). Opérations : `add`, `mul` (avec diffusion), `matmul`, `sum`, `mean`, `reshape`, `transpose`, `relu`, `tanh`, `softmax`, `log_softmax`, `cross_entropy`, `embedding`, `layer_norm`. `backward()` suit un tri topologique stable ; l'initialisation exige une graine explicite (`Generator(PCG64(seed))`).
+- NumPy devient l'extra optionnel `axiome[neural]` ; `dependencies` reste vide. Sans NumPy, l'import lève `NeuralError` (texte fr/en). Les formes ou indices invalides lèvent aussi `NeuralError`.
+- `backward()` remet à zéro les nœuds intermédiaires (les feuilles accumulent ; `zero_grad()` les réinitialise), `cross_entropy` indexe sans matrice intermédiaire (logits masqués à `-inf` supportés), les tailles nulles lèvent `NeuralError`, `Tensor` copie ses données. L'intégration continue installe l'extra `neural`.
+- Tests : gradients vérifiés par différences finies pour chaque opération (tolérance 1e-6), déterminisme à l'octet, entraînement d'un petit MLP sur XOR.
+
 ### Modifié (performance, bac à sable)
 - Le bac à sable met en cache ses résultats par empreinte SHA-256 (arbre copié, overlay trié, commande, limites, `sys.version`) dans `$TMPDIR/axiome-sandbox-cache` ; désactivable (`cache=False`). Les délais dépassés ne sont jamais stockés (les exécutions dégradées le sont, sous une clé qui dépend de la disponibilité de `unshare`), une entrée corrompue est recalculée. Cinq relances identiques : 6,28 s → 1,33 s.
 

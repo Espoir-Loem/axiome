@@ -192,6 +192,12 @@ def test_wrong_types_are_ignored(tmp_path: Path, launches: list[int]) -> None:
     assert len(launches) == 5
 
 
+posix_only = pytest.mark.skipif(
+    sys.platform == "win32", reason="signals, exec bit and 0700 modes exist only on POSIX"
+)
+
+
+@posix_only
 def test_signal_kill_is_not_cached(tmp_path: Path, launches: list[int]) -> None:
     root, cache = _tree(tmp_path), tmp_path / "cache"
     killed = [sys.executable, "-c", "import os, signal; os.kill(os.getpid(), signal.SIGKILL)"]
@@ -228,6 +234,7 @@ def test_tool_versions_absent_is_empty_string(monkeypatch: pytest.MonkeyPatch) -
     assert sandbox._tool_versions() == ("", "")
 
 
+@posix_only
 def test_symlinked_directory_and_exec_bit_change_the_key(tmp_path: Path) -> None:
     root = _tree(tmp_path)
     outside = tmp_path / "outside"
@@ -246,6 +253,7 @@ def test_symlinked_directory_and_exec_bit_change_the_key(tmp_path: Path) -> None
     assert key() != changed
 
 
+@posix_only
 def test_cache_directory_is_private_and_owned(tmp_path: Path, launches: list[int]) -> None:
     root, cache = _tree(tmp_path), tmp_path / "cache"
     run(root, COMMAND, isolate_network=False, cache_dir=cache)

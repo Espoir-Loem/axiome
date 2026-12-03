@@ -20,6 +20,7 @@
   "code.bad_budget": "budget de génération invalide : {value} (au moins 1)",
   "code.bad_diff": "diff illisible : {detail}",
   "code.bad_depth": "profondeur de recherche invalide : {value} (au moins 1)",
+  "code.bad_workers": "nombre de workers invalide : {value} (au moins 1)",
   "code.bad_threshold": "seuil de complexité invalide : {value} (entier positif attendu)",
   "code.cli.finding": "{severity} {position} : {message}  |  {line}",
   "code.cli.no_findings": "Aucun problème détecté.",
@@ -127,5 +128,9 @@
   "tell.rule_known": "Règle déjà connue.",
   "where.constraint": "contrainte « {name} »",
   "where.query": "requête",
-  "where.rule": "règle « {rule} »"
+  "where.rule": "règle « {rule} »",
+  "neural.numpy_missing": "le module neural exige NumPy : installez « axiome[neural] »",
+  "neural.shape_error": "opération « {op} » invalide : {detail}",
+  "neural.not_scalar": "backward() exige un tenseur scalaire (forme {shape})",
+  "neural.index_error": "indice hors limites dans « {op} » : {detail}"
 }
