@@ -2,7 +2,7 @@
   "cli.banner": "Axiome {version}: type :help",
   "cli.description": "Deterministic neuro-symbolic AI.",
   "cli.error": "Error: {message}",
-  "cli.help": "Commands:\n  (free text)                 converse: ask, check, teach\n  fact(a, b).                 add a fact (initial status: UNVERIFIED)\n  head(X) :- body(X).         add a rule (hypothesis)\n  ?- query(X, b).             ask (conjunctions and \"not\" allowed)\n  :proof fact(a, b)           explain why (proof tree + statuses)\n  :conflicts                  detected contradictions and their resolution\n  :sources                    known sources\n  :rules                      active logic program\n  :help                       this help\n  :quit                       exit",
+  "cli.help": "Commands:\n  (free text)                 converse: ask, check, teach\n  fact(a, b).                 add a fact (initial status: UNVERIFIED)\n  head(X) :- body(X).         add a rule (hypothesis)\n  ?- query(X, b).             ask (conjunctions and \"not\" allowed)\n  :proof fact(a, b)           explain why (proof tree + statuses)\n  :conflicts                  detected contradictions and their resolution\n  :sources                    known sources\n  :rules                      active logic program\n  :state                      dialogue state: topics, directives, pending question\n  :help                       this help\n  :quit                       exit",
   "cli.hypothesis": "hypothesis",
   "cli.learn_failed": "\"{topic}\": Wikidata cannot be reached ({detail}).",
   "cli.learn_offline": "Offline mode: Wikidata cannot be queried.",
@@ -127,5 +127,13 @@
   "tell.rule_known": "Rule already known.",
   "where.constraint": "constraint '{name}'",
   "where.query": "query",
-  "where.rule": "rule '{rule}'"
+  "where.rule": "rule '{rule}'",
+  "state.turn": "turn: {n}",
+  "state.topics": "topics: {items}",
+  "state.focus": "focus: {x}",
+  "state.enumeration": "enumeration: {items}",
+  "state.directives": "directives: {items}",
+  "state.pending": "pending: {items}",
+  "state.last": "last production: {x}",
+  "state.none": "none"
 }

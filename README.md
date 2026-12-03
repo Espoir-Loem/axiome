@@ -79,6 +79,10 @@ axiome --learn "trou noir" --learn "étoile"
 
 Wikimedia limite le débit des clients qui ne donnent pas de contact. Pour un apprentissage plus rapide, ajoutez une adresse ou une URL de contact au User-Agent : `AXIOME_CONTACT="vous@exemple.org"`. Rien n'est envoyé si la variable est vide. Détails : [ADR-0008](docs/adr/0008-wikidata.md).
 
+### Suivre une conversation
+
+Axiome garde un **état de dialogue** explicite et déterministe (RFC-0007) : les sujets cités, la dernière production, les consignes persistantes et la question qu'il attend. Il résout donc « lequel est le plus rapide ? », « le deuxième », « celui-là », « et avant ça ? », « comme tout à l'heure », « pourquoi ? » après une comparaison, « en décroissant », « plus court » ou « explique », respecte « réponds court » ou « parle-moi en anglais » jusqu'à ce que tu les lèves, résume l'échange, et pose une question quand un « il » peut désigner deux sujets. `:état` (ou `:state`) affiche cet état.
+
 ## État du projet
 
 | Jalon | Contenu | État |

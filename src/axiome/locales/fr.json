@@ -2,7 +2,7 @@
   "cli.banner": "Axiome {version} : tapez :help",
   "cli.description": "IA neuro-symbolique déterministe.",
   "cli.error": "Erreur : {message}",
-  "cli.help": "Commandes :\n  (texte libre)               converser : question, vérification, enseignement\n  fait(a, b).                 ajouter un fait (statut initial : NON VÉRIFIÉ)\n  tete(X) :- corps(X).        ajouter une règle (hypothèse)\n  ?- requete(X, b).           interroger (conjonctions et « not » permis)\n  :proof fait(a, b)           expliquer pourquoi (arbre de preuve + statuts)\n  :conflicts                  contradictions détectées et leur résolution\n  :sources                    sources connues\n  :rules                      programme logique actif\n  :help                       cette aide\n  :quit                       quitter",
+  "cli.help": "Commandes :\n  (texte libre)               converser : question, vérification, enseignement\n  fait(a, b).                 ajouter un fait (statut initial : NON VÉRIFIÉ)\n  tete(X) :- corps(X).        ajouter une règle (hypothèse)\n  ?- requete(X, b).           interroger (conjonctions et « not » permis)\n  :proof fait(a, b)           expliquer pourquoi (arbre de preuve + statuts)\n  :conflicts                  contradictions détectées et leur résolution\n  :sources                    sources connues\n  :rules                      programme logique actif\n  :état                       état du dialogue : sujets, consignes, question en attente\n  :help                       cette aide\n  :quit                       quitter",
   "cli.hypothesis": "hypothèse",
   "cli.learn_failed": "« {topic} » : Wikidata est injoignable ({detail}).",
   "cli.learn_offline": "Mode hors ligne : impossible d'interroger Wikidata.",
@@ -127,5 +127,13 @@
   "tell.rule_known": "Règle déjà connue.",
   "where.constraint": "contrainte « {name} »",
   "where.query": "requête",
-  "where.rule": "règle « {rule} »"
+  "where.rule": "règle « {rule} »",
+  "state.turn": "tour : {n}",
+  "state.topics": "sujets : {items}",
+  "state.focus": "focus : {x}",
+  "state.enumeration": "énumération : {items}",
+  "state.directives": "consignes : {items}",
+  "state.pending": "en attente : {items}",
+  "state.last": "dernière production : {x}",
+  "state.none": "aucun"
 }

@@ -25,6 +25,7 @@ from axiome.research.setup import build_librarian, build_researcher
 from axiome.response import render
 
 QUIT = (":quit", ":q")
+STATE = (":état", ":etat", ":state")
 # A logic statement starts with "?-" or with "predicate(" (fact or rule).
 _LOGIC = re.compile(r"^\s*(?:\?-|[a-z_][A-Za-z0-9_]*\()")
 
@@ -108,6 +109,9 @@ def _handle(session: Session, line: str, color: bool) -> bool:
     """Process one line, streaming its output; return False on an expected error."""
     stripped = line.strip()
     if not stripped:
+        return True
+    if stripped in STATE:
+        print(session.followups.describe())
         return True
     if stripped.startswith(":") or is_logic(stripped):
         out, ok = _safe_execute(session.kernel, stripped)

@@ -14,8 +14,10 @@ from datetime import datetime, tzinfo
 
 from axiome.core.errors import ResearchError
 from axiome.dialogue.events import Done, Event, Say, Thinking
+from axiome.dialogue.followups import Followups, shorten
 from axiome.dialogue.layout import render
 from axiome.dialogue.level import ANY_DOMAIN, Level, LevelProfile
+from axiome.dialogue.state import DialogueState
 from axiome.i18n import get_locale
 from axiome.kernel import Kernel
 from axiome.knowledge.wikidata import Librarian
@@ -48,6 +50,9 @@ from axiome.team.writer import (
     SOURCE,
     Claim,
     Writer,
+)
+from axiome.team.writer import (
+    SOCIAL as SOCIAL_ROLE,
 )
 from axiome.verification.epistemic import Status
 
@@ -110,6 +115,11 @@ class Session:
         self.writer = Writer(self.pack, kernel)
         self.reviewer = Reviewer(self.pack)
         self.context = Context()
+        self.input_pack = self.pack  # the user's language; answers may use another voice
+        self._voices = {self.pack.code: (self.pack, self.writer, self.reviewer)}
+        self.state = DialogueState(self.pack.code)
+        self.followups = Followups(self)
+        self._said: list[Say] = []
         self.timezone = timezone  # None: the machine's local time zone
         self.librarian = librarian  # learns concepts and classes from Wikidata
         self._other_packs: dict[str, LanguagePack] = {}
@@ -138,12 +148,17 @@ class Session:
 
     # -- public ----------------------------------------------------------------
     def respond(self, text: str) -> Iterator[Event]:
-        analysis = self.analyst.analyze(text, self.context)
+        hit = self.followups.intercept(text)
+        analysis = hit.analysis or (
+            Analysis(Intent.ACK) if hit.handler else self.analyst.analyze(hit.text, self.context)
+        )
         self.context.expect = ""  # an expectation lasts one turn
         level = self._update_level(analysis)
         counts = [0, 0, 0]  # approved, blocked, corrected
         pending: list[Claim] = []
-        for item in self._answer(analysis, level):
+        self._said = []
+        steps = hit.handler(level) if hit.handler else self._answer(analysis, level)
+        for item in steps:
             if isinstance(item, Claim):
                 pending.append(item)
                 continue
@@ -151,19 +166,25 @@ class Session:
             yield item
         yield from self._flush(pending, analysis, counts)
         self._remember(analysis)
+        self.followups.finish(hit, analysis, level, self._said)
         yield Done(*counts)
 
     def _flush(self, pending: list[Claim], analysis: Analysis, counts: list[int]) -> Iterator[Say]:
         """Review a whole answer at once (the reliability note covers its sentences)."""
         if not pending:
             return
-        review = self.reviewer.review(self._with_note(_with_lead(pending)), analysis.waivers)
+        claims = _with_lead(pending)
+        review = self.reviewer.review(
+            self._with_note(shorten(claims) if self.state.short else claims), analysis.waivers
+        )
         pending.clear()
         counts[1] += len(review.blocked)
         counts[2] += review.corrected
         for claim in review.approved:
             counts[0] += 1
-            yield Say(claim.text, claim.status, claim.support, claim.role)
+            say = Say(claim.text, claim.status, claim.support, claim.role)
+            self._said.append(say)
+            yield say
 
     def _with_note(self, claims: list[Claim]) -> list[Claim]:
         """Sentences relying on the reliability note get one, at the end of the answer."""
@@ -173,6 +194,13 @@ class Session:
         tail = [c for c in claims if c.role == SOURCE]
         body = [c for c in claims if c.role != SOURCE]
         return [*body, *self.writer.reliability(min(covered)), *tail]
+
+    def speak(self, code: str) -> None:
+        """Answer in ``code`` from now on (the user's messages are still read in their language)."""
+        if code not in self._voices:
+            pack = self._pack(code)
+            self._voices[code] = (pack, Writer(pack, self.kernel), Reviewer(pack))
+        self.pack, self.writer, self.reviewer = self._voices[code]
 
     def answer_text(self, text: str) -> str:
         """The whole formatted answer, without the progress lines (non-streaming)."""
@@ -195,6 +223,13 @@ class Session:
         return self.profile.level(domain)
 
     def _remember(self, analysis: Analysis) -> None:
+        subject = analysis.subject
+        if (
+            analysis.intent in TOPICAL
+            and (subject is None or not subject.concepts)
+            and all(say.role == SOCIAL_ROLE for say in self._said)
+        ):
+            return  # nothing was understood: an off-topic turn leaves the conversation as it was
         if (analysis.subject is not None and analysis.subject.concepts) or (
             analysis.subject is not None and analysis.subject.text and not analysis.subject.pronoun
         ):
@@ -279,6 +314,10 @@ class Session:
     # -- following the conversation ---------------------------------------------
     def _why_last(self, analysis: Analysis, level: Level) -> Step:
         """A bare "why?" asks for the reason of the last answer."""
+        explained = self.followups.why(level)  # after a comparison or a "which one"
+        if explained is not None:
+            yield from explained
+            return
         last = self.context.last
         if last is not None and last.intent is Intent.CHECK_IS_A:
             yield from self._why_is_a(replace(last, intent=Intent.WHY_IS_A), level)
