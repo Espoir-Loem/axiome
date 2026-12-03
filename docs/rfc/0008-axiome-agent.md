@@ -47,6 +47,6 @@ Mesure d'abord : un banc de tâches d'agent (écrit avant le code, réservé), d
 
 ## Questions ouvertes
 
-1. Perception : outils externes optionnels ou aucune perception ?
+1. Perception : **décidé par le mainteneur le 2026-12-03 : outils externes optionnels**, hors du noyau, appelés comme n'importe quel outil (ADR-0012 à accepter avant tout code).
 2. Liste blanche initiale de commandes shell.
 3. Serveurs MCP à valider un par un (licence, permissions).
