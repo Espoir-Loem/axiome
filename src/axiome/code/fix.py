@@ -21,7 +21,7 @@ from axiome.code.sandbox import run_tests
 from axiome.core.errors import CodeError
 
 # A traceback location line: "src/pkg/mod.py:12: in f" (assertion lines start with "E").
-_LOCATION = re.compile(r"^([\w./-]+\.py):\d+:", re.MULTILINE)
+_LOCATION = re.compile(r"^([\w./\\-]+\.py):\d+:", re.MULTILINE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,7 +56,7 @@ def failing_file(root: Path, output: str) -> str:
     cited: list[str] = []
     tests: list[str] = []
     for match in _LOCATION.finditer(output):
-        relative = match.group(1)
+        relative = match.group(1).replace("\\", "/")
         candidate = (base / relative).resolve()
         if not candidate.is_file() or not candidate.is_relative_to(base):
             continue

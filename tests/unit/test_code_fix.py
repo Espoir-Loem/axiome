@@ -39,3 +39,9 @@ def test_apply_requires_an_accepted_patch(tmp_path: Path) -> None:
     assert outcome.passing
     with pytest.raises(CodeError):
         apply(tmp_path, outcome)
+
+
+def test_failing_file_reads_windows_separators(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "a.py").write_text("")
+    assert failing_file(tmp_path, "src\\a.py:2: in f\n") == "src/a.py"
