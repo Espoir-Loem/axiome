@@ -15,5 +15,6 @@ Une décision structurante = un ADR, numéroté, **immuable** une fois accepté 
 | [0009](0009-develop-integration.md) | develop comme branche d'intégration | Accepté |
 | [0012](0012-outils-de-perception-externes.md) | Outils de perception externes et optionnels | Proposé |
 | [0011](0011-tree-sitter-optionnel.md) | Tree-sitter en dépendance optionnelle | Proposé |
+| [0013](0013-interprete-de-consignes-optionnel.md) | Interprète de consignes optionnel | Proposé |
 
 Modèle : [0000-modele.md](0000-modele.md).
