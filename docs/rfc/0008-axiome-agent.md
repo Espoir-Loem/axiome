@@ -1,6 +1,6 @@
 # RFC-0008 : Axiome agent, décomposition, outils et MCP
 
-- **Statut** : En revue
+- **Statut** : Acceptée (2026-12-03, par le mainteneur, phase 1 d'abord)
 - **Date** : 2026-12-03
 - **Jalon** : M8 (proposé)
 - **Dépend de** : RFC-0003 (squelettes), RFC-0006 (modèle de code), RFC-0007 (contexte), ADR-0006 (zéro modèle pré-entraîné)
