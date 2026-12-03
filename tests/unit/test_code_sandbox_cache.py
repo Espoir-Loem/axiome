@@ -263,6 +263,7 @@ def test_cache_directory_is_private_and_owned(tmp_path: Path, launches: list[int
     assert cache.stat().st_mode & 0o777 == 0o700
 
 
+@posix_only
 def test_foreign_or_linked_cache_directory_disables_the_cache(
     tmp_path: Path, launches: list[int], monkeypatch: pytest.MonkeyPatch
 ) -> None:
