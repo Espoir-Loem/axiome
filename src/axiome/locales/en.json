@@ -127,5 +127,9 @@
   "tell.rule_known": "Rule already known.",
   "where.constraint": "constraint '{name}'",
   "where.query": "query",
-  "where.rule": "rule '{rule}'"
+  "where.rule": "rule '{rule}'",
+  "neural.numpy_missing": "the neural module requires NumPy: install 'axiome[neural]'",
+  "neural.shape_error": "invalid operation '{op}': {detail}",
+  "neural.not_scalar": "backward() requires a scalar tensor (shape {shape})",
+  "neural.index_error": "index out of range in '{op}': {detail}"
 }
