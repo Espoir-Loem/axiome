@@ -68,3 +68,11 @@ def test_read_repository_errors(tmp_path: Path) -> None:
     with pytest.raises(CodeError) as error:
         read_repository(tmp_path)
     assert "bad.py" in str(error.value)
+
+
+def test_project_tmp_directory_is_ignored(tmp_path: Path) -> None:
+    """``tmp/`` holds the sandbox copies: reading it would recurse into itself."""
+    (tmp_path / "tmp").mkdir()
+    (tmp_path / "tmp" / "copy.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "real.py").write_text("y = 2\n", encoding="utf-8")
+    assert [file.path for file in read_repository(tmp_path)] == ["real.py"]

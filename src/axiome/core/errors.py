@@ -50,6 +50,10 @@ class ResearchError(AxiomeError):
     """Web research failure (network, malformed response); never fatal to a turn."""
 
 
+class NeuralError(AxiomeError):
+    """Neural engine failure (missing NumPy, invalid tensor shape or index)."""
+
+
 class CodeError(AxiomeError):
     """Code tooling failure (unreadable repository, unsupported query)."""
 
