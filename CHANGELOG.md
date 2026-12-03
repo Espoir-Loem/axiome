@@ -3,6 +3,9 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publié]
+### Ajouté (réparation, `--fix`)
+- `axiome --fix CHEMIN [--fix-tests CIBLE] [--fix-file FICHIER] [--budget N] [--apply]` : lance les tests du projet dans le bac à sable ; s'ils passent, « rien à réparer » (code 0) ; sinon appelle `generate()` (`workers=default_workers()`, diagnostics de l'échec, budget 16 par défaut) et affiche le diff unifié d'un patch vérifié par les tests avec le nombre d'essais (code 0), ou « aucun correctif trouvé » avec le statut (code 1). Le fichier à éditer vient des emplacements de la trace (`chemin:ligne:`), à défaut des modules importés par les tests en échec, jamais du texte des assertions. Sans `--apply` rien n'est modifié ; avec `--apply` le fichier est ré-haché et l'écriture refusée s'il a changé. Fonctionne sur le dépôt d'Axiome lui-même. Module `axiome.code.fix`. Le bac à sable ignore désormais un `TMPDIR` situé dans l'arbre copié.
+
 ### Ajouté (performance, profil de capacité)
 - `generate(..., workers=N)` évalue en parallèle (processus, un répertoire de bac à sable distinct par exécution) les candidats d'un même état de la recherche en largeur. Les résultats sont lus dans l'ordre d'émission et la recherche s'arrête au premier candidat accepté dans cet ordre : statut, `attempts` et patch sont identiques à l'exécution séquentielle ; les exécutions spéculatives au-delà du premier succès sont jetées. Défaut `workers=1` : rien ne change. `default_workers()` donne `min(cœurs, RAM libre // 300 Mo, 6)`, au moins 1, depuis `os.cpu_count()` et `MemAvailable`. `run_replay` accepte `workers`.
 

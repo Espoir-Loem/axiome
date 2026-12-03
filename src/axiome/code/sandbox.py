@@ -224,11 +224,14 @@ def _limiter(limits: SandboxLimits) -> Callable[[], None]:
 
 def _ignore(directory: str, names: list[str]) -> set[str]:
     """Skip caches, virtual environments and build outputs when copying."""
-    del directory
+    scratch = Path(tempfile.gettempdir()).resolve()  # a TMPDIR inside the tree must not recurse
     return {
         name
         for name in names
-        if name in IGNORED_DIRECTORIES or name.endswith(".egg-info") or name == ".coverage"
+        if name in IGNORED_DIRECTORIES
+        or name.endswith(".egg-info")
+        or name == ".coverage"
+        or (Path(directory) / name).resolve() == scratch
     }
 
 

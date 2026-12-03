@@ -59,6 +59,16 @@ Avec un moteur web, Axiome lit les pages trouvées. Il recoupe ce qu'elles disen
 
 Les réponses web sont mises en cache dans `$XDG_CACHE_HOME/axiome/web`.
 
+### Réparer un projet dont les tests échouent
+
+```bash
+axiome --fix CHEMIN                 # propose un correctif vérifié, ne modifie rien
+axiome --fix CHEMIN --apply         # l'écrit (refusé si le fichier a changé entre-temps)
+axiome --fix . --fix-tests tests/unit --fix-file src/pkg/mod.py --budget 50
+```
+
+Les tests tournent dans le bac à sable ; un correctif n'est affiché que si les tests passent avec lui (code 0), sinon « aucun correctif trouvé » (code 1). Aucune assertion n'est lue pour construire le patch.
+
 ### Connaissances apprises depuis Wikidata
 
 Quand une question oui/non porte sur un concept inconnu, Axiome l'apprend sur Wikidata : ses classes, ses noms en français et en anglais, le genre des noms. Il raisonne ensuite dessus :
