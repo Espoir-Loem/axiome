@@ -89,6 +89,10 @@ axiome --learn "trou noir" --learn "étoile"
 
 Wikimedia limite le débit des clients qui ne donnent pas de contact. Pour un apprentissage plus rapide, ajoutez une adresse ou une URL de contact au User-Agent : `AXIOME_CONTACT="vous@exemple.org"`. Rien n'est envoyé si la variable est vide. Détails : [ADR-0008](docs/adr/0008-wikidata.md).
 
+## Agent (phase 1, RFC-0008)
+
+Des outils bornés et journalisés, en lecture seule par défaut : `axiome --tools` les liste avec leurs permissions. `axiome --prepare-commit [--repo CHEMIN]` propose, à partir du diff (indexé puis non indexé), un message Conventional Commit en anglais, les fichiers et des alertes (diff > 400 lignes, fichier de type secret) sans rien modifier ; `--commit` ne commite qu'après confirmation explicite. `git push` est toujours refusé. Banc : `python -m axiome.agent.bench evals/agent`.
+
 ## État du projet
 
 | Jalon | Contenu | État |

@@ -72,3 +72,7 @@ Attention au sens de lecture : ce banc rejoue des commits **du dépôt courant**
 Ces bancs mesurent ce qu'Axiome sait déjà faire, dans les domaines de sa base (biologie, structures de données, algorithmes, patrons de conception, grandeurs physiques). Ils ne le comparent pas à un grand modèle de langue. La génération de code est volontairement étroite (petites mutations, désormais composables sur plusieurs fichiers, Python seulement), et la conversation libre reste limitée aux schémas connus (jalon M4 pour la fluidité).
 
 `golden/` contient les sorties de référence attendues (tests de non-régression octet pour octet).
+
+## Banc d'agent
+
+`evals/agent/tasks.jsonl` : 12 tâches d'agent (RFC-0008) sur un dépôt git jouet généré dans un dossier temporaire. Chaque tâche a des critères vérifiables (code de retour, texte, HEAD et arbre de travail inchangés, décision journalisée). `python -m axiome.agent.bench evals/agent` affiche le score tel que mesuré.

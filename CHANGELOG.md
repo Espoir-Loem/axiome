@@ -3,6 +3,14 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publié]
+### Ajouté (agent, RFC-0008 phase 1)
+- Module `axiome.agent` (bibliothèque standard seule) : protocole d'outils (`Tool`, `ToolCall`, `ToolResult` à sortie tronquée, durée exclue des comparaisons), outils `read_file`, `search_files`, `git_diff`, `run_command` (bac à sable existant, liste blanche `python`, `pytest`, `ruff`, `mypy`, `git status/diff/log`) et `prepare_commit`.
+- Permissions : lecture seule par défaut ; écriture, commande hors liste et tout git modifiant (`add`, `commit`, `reset`, `checkout`...) demandent une confirmation par callback ; `git push` est refusé même confirmé. Chaque décision est journalisée.
+- Journal JSONL en ajout seul, déterministe (numéro de séquence, empreinte de sortie, aucune horloge) et rejouable.
+- `prepare_commit` : type et portée déduits des chemins, message en anglais sans `Co-Authored-By` ni pied d'attribution, alertes diff > 400 lignes, fichiers de type secret et changements de natures mêlées ; ne commite jamais seul.
+- CLI : `axiome --tools`, `axiome --prepare-commit [--repo CHEMIN] [--commit]` (textes fr/en).
+- Banc d'agent `evals/agent/` (12 tâches écrites avant le code, dépôt jouet généré) : `python -m axiome.agent.bench evals/agent`.
+
 ### Ajouté (réparation, `--fix`)
 - `axiome --fix CHEMIN [--fix-tests CIBLE] [--fix-file FICHIER] [--budget N] [--apply]` : lance les tests du projet dans le bac à sable ; s'ils passent, « rien à réparer » (code 0) ; sinon appelle `generate()` (`workers=default_workers()`, diagnostics de l'échec, budget 16 par défaut) et affiche le diff unifié d'un patch vérifié par les tests avec le nombre d'essais (code 0), ou « aucun correctif trouvé » avec le statut (code 1). Le fichier à éditer vient des emplacements de la trace (`chemin:ligne:`), à défaut des modules importés par les tests en échec, jamais du texte des assertions. Sans `--apply` rien n'est modifié ; avec `--apply` le fichier est ré-haché et l'écriture refusée s'il a changé. Fonctionne sur le dépôt d'Axiome lui-même. Module `axiome.code.fix`. Le bac à sable ignore désormais un `TMPDIR` situé dans l'arbre copié.
 

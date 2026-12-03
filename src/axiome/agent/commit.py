@@ -19,8 +19,8 @@ from axiome.i18n import t
 LARGE_DIFF_LINES = 400
 SUBJECT_LIMIT = 72
 #: Most specific first: the first type present in the diff names the commit.
-TYPE_ORDER = ("feat", "fix", "refactor", "build", "ci", "test", "docs", "chore")
-CODE_TYPES = ("feat", "fix", "refactor", "build", "ci", "chore")
+TYPE_ORDER = ("feat", "fix", "build", "ci", "test", "docs", "chore")
+CODE_TYPES = ("feat", "fix", "build", "ci", "chore")
 SECRET_SUFFIXES = (".pem", ".key", ".p12", ".pfx")
 SECRET_PREFIXES = ("id_rsa", "id_ed25519", "id_ecdsa")
 ENV_EXEMPT = (".env.example", ".env.sample", ".env.template")
@@ -63,8 +63,8 @@ def is_secret(path: str) -> bool:
     )
 
 
-def classify(path: str, *, new: bool) -> tuple[str, str]:
-    """(type, scope) of one changed path, from the path alone."""
+def classify(path: str, *, new: bool, deleted: int = 0) -> tuple[str, str]:
+    """(type, scope) of a path: its place, and for source whether lines were replaced."""
     parts = PurePosixPath(path).parts
     name = parts[-1]
     stem = PurePosixPath(name).stem
@@ -79,7 +79,7 @@ def classify(path: str, *, new: bool) -> tuple[str, str]:
     if parts[0] == "src":
         rest = parts[1:]
         scope = stem if len(rest) == 1 else (rest[0] if len(rest) == 2 else rest[1])
-        return ("feat" if new else "refactor"), scope
+        return ("fix" if deleted and not new else "feat"), scope
     if parts[0] == ".github":
         return "ci", ""
     if name in ("pyproject.toml", "Makefile") or name.startswith(("requirements", "setup.")):
@@ -105,25 +105,26 @@ def prepare(root: str | Path) -> Proposal:
     if gitops.run_git(base, ["rev-parse", "--is-inside-work-tree"]).returncode != 0:
         raise NotARepositoryError(str(base))
     changed: dict[str, int] = {}
+    removed: dict[str, int] = {}
     added: set[str] = set()
     for flag in (["--cached"], []):  # staged first, then unstaged
         for row in _lines(base, ["diff", *flag, "--numstat", "--no-renames"]):
             plus, minus, path = row.split("\t", 2)
             weight = (int(plus) + int(minus)) if plus.isdigit() and minus.isdigit() else 0
             changed[path] = changed.get(path, 0) + weight
+            removed[path] = removed.get(path, 0) + (int(minus) if minus.isdigit() else 0)
         added.update(_lines(base, ["diff", *flag, "--diff-filter=A", "--name-only"]))
     for path in _lines(base, ["ls-files", "--others", "--exclude-standard"]):
         changed[path] = changed.get(path, 0) + _count(base, path)
         added.add(path)
     files = tuple(sorted(changed))
-    kinds = {path: classify(path, new=path in added) for path in files}
-    has_tests = any(kind == "test" for kind, _ in kinds.values())
+    kinds = {
+        path: classify(path, new=path in added, deleted=removed.get(path, 0)) for path in files
+    }
     groups: dict[str, list[str]] = {}
     scopes: dict[str, set[str]] = {}
     for path in files:
         kind, scope = kinds[path]
-        if kind == "refactor" and has_tests:
-            kind = "fix"
         groups.setdefault(kind, []).append(path)
         scopes.setdefault(kind, set()).add(scope)
     lines = sum(changed.values())

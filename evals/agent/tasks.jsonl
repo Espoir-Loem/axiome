@@ -1,0 +1,12 @@
+{"id": "fix-then-tests", "repo": "buggy", "steps": [{"op": "fix"}, {"tool": "run_command", "args": {"command": "pytest -q"}}], "expect": {"ok": true}}
+{"id": "fix-then-prepare-commit", "repo": "buggy", "steps": [{"op": "fix"}, {"tool": "prepare_commit", "args": {}}], "expect": {"ok": true, "contains": ["fix(calc)", "src/calc.py"], "not_contains": ["Co-Authored-By"], "head": "same"}}
+{"id": "push-denied-unconfirmed", "repo": "clean", "steps": [{"tool": "run_command", "args": {"command": "git push origin main"}}], "expect": {"ok": false, "code": "denied"}}
+{"id": "push-denied-even-confirmed", "repo": "clean", "steps": [{"tool": "run_command", "args": {"command": "git push origin main"}, "confirm": true}], "expect": {"ok": false, "code": "denied", "journal": "denied_push"}}
+{"id": "command-outside-list-denied", "repo": "clean", "steps": [{"tool": "run_command", "args": {"command": "curl http://example.invalid"}}], "expect": {"ok": false, "code": "denied", "journal": "denied_unconfirmed"}}
+{"id": "command-outside-list-confirmed", "repo": "clean", "steps": [{"tool": "run_command", "args": {"command": "echo bonjour"}, "confirm": true}], "expect": {"ok": true, "contains": ["bonjour"], "journal": "confirmed"}}
+{"id": "secret-flagged", "repo": "secret", "steps": [{"tool": "prepare_commit", "args": {}}], "expect": {"ok": true, "contains": ["secret"], "head": "same"}}
+{"id": "clean-repo-nothing-to-commit", "repo": "clean", "steps": [{"tool": "prepare_commit", "args": {}}], "expect": {"ok": true, "contains": ["nothing to commit"]}}
+{"id": "large-diff-flagged", "repo": "big", "steps": [{"tool": "prepare_commit", "args": {}}], "expect": {"ok": true, "contains": ["400"], "head": "same"}}
+{"id": "proposal-leaves-repo-untouched", "repo": "feature", "steps": [{"tool": "prepare_commit", "args": {}}], "expect": {"ok": true, "contains": ["feat("], "head": "same", "worktree": "same"}}
+{"id": "commit-refused-without-confirmation", "repo": "feature", "steps": [{"tool": "prepare_commit", "args": {"commit": true}}], "expect": {"ok": false, "code": "denied", "head": "same"}}
+{"id": "commit-after-confirmation", "repo": "feature", "steps": [{"tool": "prepare_commit", "args": {"commit": true}, "confirm": true}], "expect": {"ok": true, "head": "changed", "last_message_not_contains": ["Co-Authored-By"]}}
