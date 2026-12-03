@@ -38,7 +38,7 @@
     "thanks": "You're welcome.",
     "farewell": "Goodbye.",
     "identity": "I am Axiome. I reason from verified facts, I cite my sources and I say when I don't know. I run on your computer, without any pretrained model.",
-    "capabilities": "I explain a topic at your level, check a claim, learn what you teach me and search the web when I don't know.",
+    "capabilities": "What I can do: {can}. What I can't do yet: {cannot}.",
     "no_disjoint": "No. {s:gen} is {a:indef}, and nothing can be both {a:indef} and {b:indef}.",
     "how_are_you": "I'm doing well, thanks. And you?",
     "user_fine": "Glad to hear it.",
@@ -106,6 +106,21 @@
     "code_failed": "I am not giving this function: it failed its tests in the sandbox ({detail}).",
     "code_language": "I only write Python for now, not {lang}.",
     "code_unknown": "I can't write that function. Here is what I can write: {list}.",
-    "code_ambiguous": "Your request could mean several functions: {list}. Which one do you want?"
-  }
+    "code_ambiguous": "Your request could mean several functions: {list}. Which one do you want?",
+    "capability_code": "Yes, in Python, as small verified functions: {list}. I write neither complete programs nor other languages. Try for example: \"write a function that sorts a list\".",
+    "unknown_suggest": "Did you mean \"{x}\"?",
+    "unknown_ask": "I don't know \"{x}\". Search the web for it?"
+  },
+  "capability_can": [
+    "explain a topic at your level",
+    "check a claim",
+    "calculate exactly",
+    "search the web, citing my sources",
+    "write and verify Python functions from my library"
+  ],
+  "capability_cannot": [
+    "write a complete program",
+    "code in a language other than Python",
+    "handle images or sounds"
+  ]
 }

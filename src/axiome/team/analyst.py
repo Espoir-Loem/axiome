@@ -15,7 +15,7 @@ from enum import Enum
 from axiome.code.library import select
 from axiome.code.request import CodeRequest, parse, tokens
 from axiome.dialogue.level import Level
-from axiome.language.lexicon import GENERAL_DOMAIN
+from axiome.language.lexicon import GENERAL_DOMAIN, edit_distance
 from axiome.language.pack import LanguagePack
 from axiome.perception.normalize import fold, squash, words
 
@@ -26,6 +26,11 @@ _ARITH = re.compile(r"[\d\s+\-*/^%().,]+")
 _OPERATOR = re.compile(r"[\d)]\s*[+\-*/^%]\s*[\d(]|\d\s*\^")
 _LEADING_OPERATOR = re.compile(r"^[+\-*/^%]")
 _CONSONANTS = re.compile(r"[bcdfghjklmnpqrstvwxz]+")
+_TOKEN = re.compile(r"[a-z0-9]+")
+_ELONGATED = re.compile(r"(.)\1+$")
+SOCIAL_MAX_WORDS = 3  # a typo is corrected in a message this short ("mrci beaucoup")
+SOCIAL_MIN_LENGTH = 4  # shorter tokens are too ambiguous ("byte" is not "bye")
+SOCIAL_LONG = 6  # from this length, two typos are tolerated
 
 
 def _letters(text: str) -> int:
@@ -38,6 +43,7 @@ class Intent(Enum):
     FAREWELL = "farewell"
     IDENTITY = "identity"
     CAPABILITIES = "capabilities"
+    CAPABILITY_CODE = "capability_code"
     CONFUSION = "confusion"
     LEVEL = "level"
     PROPERTIES = "properties"
@@ -142,6 +148,7 @@ class Analysis:
     domain: str = GENERAL_DOMAIN
     detail: str = ""  # extra slot: arithmetic expression, property adjective, need...
     code: CodeRequest | None = None  # the task and language of a request for code
+    confirmed: bool = False  # the user agreed to a web search of this word
 
 
 @dataclass
@@ -239,6 +246,51 @@ class Analyst:
                 for g in ("x", "y")
             )
         return True
+
+    def _social_word(self, token: str) -> str | None:
+        """The greeting, thanks or farewell word a mistyped ``token`` stands for."""
+        if len(token) < SOCIAL_MIN_LENGTH or self.pack.lexicon.lookup(token):
+            return None
+        known = sorted({w for group in self.pack.social_words.values() for w in group})
+        if token in known:
+            return None
+        collapsed = _ELONGATED.sub(r"\1", token)  # "byee", "mercii"
+        if collapsed in known:
+            return collapsed
+        limit = 2 if len(token) >= SOCIAL_LONG else 1
+        near = [
+            w
+            for w in known
+            if len(w) >= SOCIAL_MIN_LENGTH and edit_distance(token, w, limit) <= limit
+        ]
+        return near[0] if near else None
+
+    def correct_social(self, orig: str, folded: str) -> tuple[str, str]:
+        """Fix a typo in a short greeting, thanks or farewell before anything looks it up."""
+        found = list(_TOKEN.finditer(folded))
+        if not found or len(found) > SOCIAL_MAX_WORDS:
+            return orig, folded
+        for m in reversed(found):
+            word = self._social_word(m.group())
+            if word is not None:
+                orig = orig[: m.start()] + word + orig[m.end() :]
+                folded = folded[: m.start()] + word + folded[m.end() :]
+        return orig, folded
+
+    def _confirmed(self, folded: str, context: Context, waivers: frozenset[str]) -> Analysis | None:
+        """ "Yes" to "Did you mean X?" or to "Shall I search for X?"."""
+        kind, _, word = context.expect.partition(":")
+        if kind not in ("suggest", "search") or not self.pack.confirm_yes.fullmatch(folded):
+            return None
+        if kind == "suggest":
+            return self.analyze(word, replace(context, expect=""))
+        return Analysis(
+            Intent.DEFINITION,
+            Mention(word, ()),
+            waivers=waivers,
+            domain=GENERAL_DOMAIN,
+            confirmed=True,
+        )
 
     def arithmetic(self, folded: str, previous: str = "") -> str | None:
         """The expression if the message is a calculation ("combien font 2 + 2 ?").
@@ -345,6 +397,10 @@ class Analyst:
                 level = Level.BEGINNER if name == "beginner" else Level.EXPERT
                 orig, folded = _cut(orig, folded, signal)
         orig, folded = _tidy(orig, folded)
+        confirmed = self._confirmed(folded, context, waivers)
+        if confirmed is not None:
+            return confirmed
+        orig, folded = self.correct_social(orig, folded)
         shortcut = self._shortcut(folded, waivers, context)
         if shortcut is not None:
             return shortcut
