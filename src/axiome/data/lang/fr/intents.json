@@ -86,7 +86,7 @@
     ],
     [
       "write_code",
-      "\\b(?:je (?:veux|voudrais|voulais|souhaite|cherche|aimerais)|j'(?:ai|aurais) besoin d'?|il me faut|(?:donne|montre|propose|fais|ecris|programme|code)[- ]moi|ecris|ecrire|coder|code|programme|implemente|implementer|genere|generer|cree|creer|fais)\\b\\s*(?:moi\\s+)?(?:(?:un|une|le|la|du|des|l')\\s*)?(?:(?:petit|petite|simple|bon|bonne)\\s+)?(?:fonction|methode|routine|script|snippet|programme|algorithme|code|classe)\\b"
+      "\\b(?:je (?:veux|voudrais|voulais|souhaite|cherche|aimerais)|j'(?:aimerais|(?:ai|aurais) (?:besoin|envie) d'?)|il me faut|(?:donne|montre|propose|fais|ecris|programme|code)[- ]moi|ecris|ecrire|coder|code|programme|implemente|implementer|genere|generer|cree|creer|fais)\\b\\s*(?:moi\\s+)?(?:(?:un|une|le|la|du|des|l')\\s*)?(?:(?:petit|petite|simple|bon|bonne)\\s+)?(?:fonction|methode|routine|script|snippet|programme|algorithme|code|classe)\\b"
     ],
     [
       "write_code",

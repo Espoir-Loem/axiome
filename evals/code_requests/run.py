@@ -33,7 +33,8 @@ def right(lang: str, expect: dict[str, str], answer: str) -> bool:
 
 
 def main() -> int:
-    cases = [json.loads(line) for line in Path(__file__).with_name("cases.jsonl").open()]
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("cases.jsonl")
+    cases = [json.loads(line) for line in path.read_text("utf-8").splitlines()]
     passed = 0
     for case in cases:
         session = Session(Kernel.in_memory(FixedClock("2026-11-11T09:30:00+00:00")), case["lang"])

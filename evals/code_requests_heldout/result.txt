@@ -1,0 +1,23 @@
+PASS code-requests-heldout-fr-001 j'ai envie d'une fonction qui calcule le plus grand commun diviseur -> Voici une fonction Python : **PGCD**. Calcule le plus grand commun diviseur de deux entier
+PASS code-requests-heldout-fr-002 écris une fonction qui renvoie le minimum d'une liste -> Voici une fonction Python : **minimum**. Renvoie le plus petit élément d'une liste. Elle l
+PASS code-requests-heldout-fr-003 je voudrais un programme qui calcule la factorielle -> Je n'écris pas encore de programme complet, seulement des fonctions.
+PASS code-requests-heldout-fr-004 peux-tu coder la recherche dichotomique en python ? -> Voici une fonction Python : **recherche dichotomique**. Cherche une valeur dans une liste 
+PASS code-requests-heldout-fr-005 fais-moi une fonction qui retourne une chaîne à l'envers -> Voici une fonction Python : **inversion de chaîne**. Renvoie une chaîne écrite à l'envers.
+PASS code-requests-heldout-fr-006 une fonction pour savoir si une phrase est un palindrome -> Voici une fonction Python : **test de palindrome**. Indique si un texte se lit de la même 
+FAIL code-requests-heldout-fr-007 génère une fonction qui retire les éléments en double d'une liste -> Je ne sais pas écrire cette fonction. Voici ce que je sais écrire : Fibonacci, PGCD, aplat
+PASS code-requests-heldout-fr-008 comment calculer la somme d'une liste en python ? -> Voici une fonction Python : **somme d'une liste**. Additionne les éléments d'une liste. La
+PASS code-requests-heldout-fr-009 écris une fonction en php qui trie un tableau -> Je n'écris que du Python pour l'instant, pas du PHP.
+PASS code-requests-heldout-fr-010 écris une fonction qui chiffre un message en César -> Je ne sais pas écrire cette fonction. Voici ce que je sais écrire : Fibonacci, PGCD, aplat
+PASS code-requests-heldout-fr-011 c'est quoi la recherche dichotomique ? -> La **recherche dichotomique** est un algorithme de recherche.
+PASS code-requests-heldout-fr-012 quelle est la factorielle de 6 ? -> Je n'ai pas compris la demande. Peux-tu la reformuler ?
+PASS code-requests-heldout-en-013 write a function that tells whether a number is prime -> Here is a Python function: **primality test**. Tells whether an integer is prime, by trial
+PASS code-requests-heldout-en-014 I'd like a function that computes the nth fibonacci number -> Here is a Python function: **Fibonacci**. Returns the n-th Fibonacci number, starting from
+PASS code-requests-heldout-en-015 how do I count how many times an item appears in a list in python? -> Here is a Python function: **occurrence count**. Counts how many times a value appears in 
+PASS code-requests-heldout-en-016 create a function to flatten nested lists -> Here is a Python function: **list flattening**. Flattens nested lists into one list, keepi
+PASS code-requests-heldout-en-017 give me a python function returning the biggest element -> Here is a Python function: **maximum**. Returns the largest element of a list. It raises V
+PASS code-requests-heldout-en-018 write a function in go that reverses a string -> I only write Python for now, not Go.
+PASS code-requests-heldout-en-019 write a function that sends an email -> I can't write that function. Here is what I can write: Fibonacci, GCD, binary search, dupl
+PASS code-requests-heldout-en-020 what is binary search? -> **Binary search** is a search algorithm.
+19/20
+
+# Mesuré une seule fois, publié tel quel (banc réservé, jamais regardé avant la mesure).

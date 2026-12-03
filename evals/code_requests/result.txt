@@ -25,3 +25,6 @@ PASS code-requests-en-024 write a function that parses a csv file -> I can't wri
 PASS code-requests-en-025 what is a python decorator? -> I don't know "python decorator" yet. I am offline, so I cannot search right now.
 PASS code-requests-en-026 what is the factorial of 5? -> I don't know "factorial of 5" yet. I am offline, so I cannot search right now.
 24/26
+
+# Note: 24/26 à la première mesure (résultat ci-dessus, conservé). Corrigé ensuite ; ce banc n'est plus réservé, c'est un banc de travail.
+# Nouvelle mesure après corrections : 26/26
