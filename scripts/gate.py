@@ -1,0 +1,89 @@
+"""Delivery gate: nothing is delivered until every check below passes.
+
+Runs, in order: the project's quality gate, the determinism tests, the test suite
+inside Axiome's own sandbox (a copy of the tree, so the checkout is never touched),
+a static security scan (semgrep) and a known-vulnerability audit of the installed
+packages (pip-audit). A check that cannot run is a failure, not a pass, unless
+``--offline`` says the network is unavailable: then the two network checks are
+reported as SKIPPED, never as OK.
+
+Usage: python scripts/gate.py [--offline]
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+import sys
+import sysconfig
+from collections.abc import Callable
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SEMGREP_RULES = ("p/python", "p/security-audit", "p/secrets")
+
+
+def _run(command: list[str]) -> tuple[int, str]:
+    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+    return done.returncode, (done.stdout + done.stderr).strip()
+
+
+def _make(target: str) -> Callable[[], tuple[int, str]]:
+    return lambda: _run(["make", target])
+
+
+def _sandbox() -> tuple[int, str]:
+    sys.path.insert(0, str(ROOT / "src"))
+    from axiome.code.sandbox import run_tests  # noqa: PLC0415 (needs the path above)
+
+    result = run_tests(ROOT, isolate_network=False)
+    ok = result.returncode == 0 and not result.timed_out
+    tail = "\n".join(result.stdout.splitlines()[-3:])
+    return (0 if ok else 1), tail
+
+
+def _semgrep() -> tuple[int, str]:
+    if shutil.which("semgrep") is None:
+        return 2, "semgrep is not installed (uv tool install semgrep)"
+    rules = [arg for rule in SEMGREP_RULES for arg in ("--config", rule)]
+    return _run(["semgrep", *rules, "--metrics=off", "--quiet", "--error", "src"])
+
+
+def _audit() -> tuple[int, str]:
+    if shutil.which("pip-audit") is None:
+        return 2, "pip-audit is not installed (uv tool install pip-audit)"
+    purelib = sysconfig.get_paths()["purelib"]
+    return _run(["pip-audit", "--path", purelib, "--skip-editable"])
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Delivery gate")
+    parser.add_argument("--offline", action="store_true", help="skip the network checks")
+    args = parser.parse_args()
+    steps: list[tuple[str, Callable[[], tuple[int, str]], bool]] = [
+        ("quality gate (ruff, mypy, tests, coverage)", _make("check"), False),
+        ("determinism", _make("determinism"), False),
+        ("tests inside the Axiome sandbox", _sandbox, False),
+        ("security scan (semgrep)", _semgrep, True),
+        ("known vulnerabilities (pip-audit)", _audit, True),
+    ]
+    failed = False
+    for name, step, needs_network in steps:
+        if needs_network and args.offline:
+            print(f"SKIPPED  {name} (offline: not verified)")
+            continue
+        try:
+            code, output = step()
+        except Exception as exc:  # a crashing check is a failed check
+            code, output = 1, f"{type(exc).__name__}: {str(exc)[:300]}"
+        print(f"{'OK     ' if code == 0 else 'FAILED '}  {name}")
+        if code != 0:
+            failed = True
+            print("\n".join("    " + line for line in output.splitlines()[-15:]))
+    print("\nGATE FAILED" if failed else "\nGATE PASSED")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
