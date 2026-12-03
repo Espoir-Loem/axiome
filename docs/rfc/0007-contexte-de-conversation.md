@@ -1,6 +1,6 @@
 # RFC-0007 : Contexte de conversation du premier au N-ième tour
 
-- **Statut** : En revue
+- **Statut** : Acceptée (2026-12-03, par le mainteneur)
 - **Date** : 2026-12-03
 - **Jalon** : M3.x (proposé)
 - **Dépend de** : ADR-0007 (assistant conversationnel), RFC-0003 (code)
