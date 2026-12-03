@@ -131,7 +131,11 @@ def generate(
     base = Path(root)
     paths = (target, *(path for path in extra_targets if path != target))
     originals = _read_targets(base, paths)
+    terms = _diagnostic_terms(diagnostics)
+    states = deque([_State(originals, frozenset(), 0)])
+    seen = {_key(originals)}
     job = _Job(base, tests, limits, isolate_network)
+    attempts: list[Attempt] = []
     pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
     search = _Search(pool, job, originals, attempts, states, budget, depth, workers)
     try:
@@ -150,6 +154,9 @@ def generate(
     finally:
         if pool is not None:
             pool.shutdown(wait=True, cancel_futures=True)
+    if not attempts:
+        return GenerationResult(NO_CANDIDATES, seed=seed, budget=budget)
+    return GenerationResult(BUDGET_EXHAUSTED, "", tuple(attempts), seed, budget)
 
 
 @dataclass(slots=True)
@@ -233,41 +240,6 @@ def default_workers(meminfo: str | Path = MEMINFO) -> int:
             if len(fields) >= 2 and fields[1].isdigit():
                 return max(1, min(cores, int(fields[1]) // WORKER_MEMORY_KB, MAX_WORKERS))
     return 1
-
-
-def _read_targets(base: Path, paths: tuple[str, ...]) -> dict[str, str]:
-    originals: dict[str, str] = {}
-    for path in paths:
-        source = base / path
-        if not source.is_file():
-            raise CodeError("code.unknown_file", path=path)
-        originals[path] = source.read_text(encoding="utf-8")
-    return originals
-    attempts: list[Attempt] = []
-    terms = _diagnostic_terms(diagnostics)
-    states = deque([_State(originals, frozenset(), 0)])
-    seen = {_key(originals)}
-    while states:
-        state = states.popleft()
-        for child in _children(state, paths, seed, seen, terms, diagnostics=diagnostics):
-            if len(attempts) >= budget:
-                return GenerationResult(BUDGET_EXHAUSTED, "", tuple(attempts), seed, budget)
-            patch = _combined_patch(originals, child.files)
-            outcome = run_tests(
-                base,
-                tests,
-                limits,
-                isolate_network=isolate_network,
-                overlay=dict(child.files),
-            )
-            attempts.append(Attempt(len(attempts), patch, outcome.passed, outcome.report()))
-            if outcome.passed:
-                return GenerationResult(ACCEPTED, patch, tuple(attempts), seed, budget)
-            if child.depth < depth:
-                states.append(child)
-    if not attempts:
-        return GenerationResult(NO_CANDIDATES, seed=seed, budget=budget)
-    return GenerationResult(BUDGET_EXHAUSTED, "", tuple(attempts), seed, budget)
 
 
 def _read_targets(base: Path, paths: tuple[str, ...]) -> dict[str, str]:
