@@ -1,4 +1,4 @@
-"""Multi-turn conversation benches (``evals/dialogue_*``): the dialogue state, graded turn by turn.
+"""Multi-turn conversation benches (``evals/dialogue_*``), run offline without search.
 
 A line is one conversation; every turn carries its own expectation:
 
@@ -29,10 +29,9 @@ from axiome.core.clock import FixedClock
 from axiome.dialogue.events import Say, Searching, Thinking
 from axiome.dialogue.layout import render
 from axiome.dialogue.session import Session
-from axiome.evaluation.runner import EVAL_TIME, Case, FixtureProvider, grade
+from axiome.evaluation.runner import EVAL_TIME, Case, grade
 from axiome.kernel import Kernel
 from axiome.perception.normalize import fold
-from axiome.team.researcher import Researcher
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,9 +146,9 @@ def _state(session: Session, expected: dict[str, Any]) -> list[str]:
     return out
 
 
-def run_conversation(conv: Conversation, records: dict[str, list[dict[str, str]]]) -> ConversationOutcome:
+def run_conversation(conv: Conversation) -> ConversationOutcome:
     kernel = Kernel.in_memory(FixedClock(EVAL_TIME))
-    session = Session(kernel, conv.lang, Researcher([FixtureProvider(records)]), timezone=timezone.utc)
+    session = Session(kernel, conv.lang, None, timezone=timezone.utc)
     outcomes: list[TurnOutcome] = []
     for text, expect in conv.turns:
         try:
@@ -172,9 +171,8 @@ def run_conversation(conv: Conversation, records: dict[str, list[dict[str, str]]
     return ConversationOutcome(conv, tuple(outcomes))
 
 
-def run(suite_dir: Path, fixtures: Path) -> DialogueReport:
-    records = json.loads(fixtures.read_text("utf-8")) if fixtures.exists() else {}
+def run(suite_dir: Path) -> DialogueReport:
     report = DialogueReport()
     for conv in load_conversations(suite_dir.glob("*.jsonl")):
-        report.outcomes.append(run_conversation(conv, records))
+        report.outcomes.append(run_conversation(conv))
     return report

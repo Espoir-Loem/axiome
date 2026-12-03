@@ -20,7 +20,7 @@ def main(argv: list[str]) -> int:
     suite = argv[1] if len(argv) > 1 else "suites"
     set_locale("fr")
     if suite.startswith("dialogue"):
-        convs = dialogue.run(root / suite, root / "fixtures" / "web.json")
+        convs = dialogue.run(root / suite)
         (root / "reports").mkdir(exist_ok=True)
         (root / "reports" / f"{suite}.md").write_text(convs.markdown(), "utf-8")
         for cat, (ok, n) in convs.by_category().items():
