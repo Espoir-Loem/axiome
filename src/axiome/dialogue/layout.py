@@ -17,6 +17,7 @@ BOLD, DIM, RESET = "\x1b[1m", "\x1b[2m", "\x1b[0m"
 _MD_BOLD = re.compile(r"\*\*(.+?)\*\*")
 INLINE = frozenset({"lead", "social"})
 CLOSING = frozenset({"note", "see_also"})
+CODE = "code"  # a fenced code block, shown as written
 
 
 def _style(text: str, color: bool) -> str:
@@ -37,6 +38,8 @@ def chunks(events: Iterable[Event], *, color: bool = False) -> Iterator[str]:
                 same = previous == role or (previous == "lead" and role == "social")
                 sep = " " if same else ("\n\n" if previous else "")
                 yield sep + text
+            elif role == CODE:
+                yield ("\n\n" if previous else "") + event.text
             elif role == "point":
                 sep = "\n" if previous == "point" else ("\n\n" if previous else "")
                 yield sep + "- " + text

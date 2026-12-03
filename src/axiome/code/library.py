@@ -156,8 +156,8 @@ CATALOG: tuple[Entry, ...] = tuple(
                 "binary_search",
                 "binary_search",
                 "binary_search(items, target)",
-                "dichotom* recherch* cherch* trouv* index indice",
-                "binary search* find index",
+                "dichotom* recherch* cherch* index indice",
+                "binary search* index lookup",
                 '''def binary_search(items, target):
     """@DOC@"""
     low, high = 0, len(items) - 1
@@ -428,7 +428,7 @@ CATALOG: tuple[Entry, ...] = tuple(
                 "sort_list",
                 "sort_list(items, reverse=False, key=None)",
                 "tri tris trie tries trier trions triez ordonn* classer croissant* decroissant*",
-                "sort* order* rank*",
+                "sort sorts sorting order* rank*",
                 '''def sort_list(items, reverse=False, key=None):
     """@DOC@"""
     return sorted(items, key=key, reverse=reverse)
@@ -549,7 +549,7 @@ def _matches(word: str, token: str) -> bool:
 def select(tokens: list[str]) -> tuple[Entry, ...]:
     """Entries named by the request's folded words: the best score, ties kept."""
     scored = [
-        (sum(any(_matches(w, tok) for tok in tokens) for w in entry.words()), entry)
+        (sum(any(_matches(w, tok) for w in entry.words()) for tok in set(tokens)), entry)
         for entry in CATALOG
     ]
     best = max((score for score, _ in scored), default=0)

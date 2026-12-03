@@ -85,6 +85,26 @@
       "\\b(?:la|une) lettre (?P<p>[a-z])\\b"
     ],
     [
+      "write_code",
+      "\\b(?:je (?:veux|voudrais|voulais|souhaite|cherche|aimerais)|j'(?:ai|aurais) besoin d'?|il me faut|(?:donne|montre|propose|fais|ecris|programme|code)[- ]moi|ecris|ecrire|coder|code|programme|implemente|implementer|genere|generer|cree|creer|fais)\\b\\s*(?:moi\\s+)?(?:(?:un|une|le|la|du|des|l')\\s*)?(?:(?:petit|petite|simple|bon|bonne)\\s+)?(?:fonction|methode|routine|script|snippet|programme|algorithme|code|classe)\\b"
+    ],
+    [
+      "write_code",
+      "\\b(?:ecris|ecrire|code|coder|programme|implemente|implementer|genere|generer|cree|creer|fais)(?:[- ]moi)?\\b.*\\b(?:en|avec|dans) python\\b"
+    ],
+    [
+      "write_code",
+      "^(?:une?\\s+)?(?:petite?\\s+)?(?:fonction|methode|routine|script|snippet)\\b.*\\b(?:qui|pour|de|d')"
+    ],
+    [
+      "write_code",
+      "(?P<w>\\b(?:comment|peux[- ]tu|pourrais[- ]tu|tu peux|aide[- ]moi|donne[- ]moi|montre[- ]moi|propose[- ]moi|je veux|je voudrais|j'aimerais|j'ai besoin|il me faut)\\b.*(?:\\bpython\\b|\\b(?:en|in|using|with|avec)\\s+(?:java(?:script)?|js|typescript|rust|golang|go|c\\+\\+|c#|c|ruby|php|kotlin|swift)\\b))"
+    ],
+    [
+      "write_code",
+      "(?P<w>^(?:ecris|ecrire|code|coder|programme|implemente|implementer|genere|cree)(?:[- ]moi)?\\b)"
+    ],
+    [
       "greeting",
       "^(?:bonjour|salut|bonsoir|coucou|hello|hey)[ !.,]*$"
     ],
@@ -203,10 +223,6 @@
     [
       "forecast",
       "(?:quel temps fera|meteo|quel temps fait[- ]il|va[- ]t[- ]il pleuvoir)"
-    ],
-    [
-      "code_request",
-      "^(?:ecris|code|programme|implemente|genere|cree|fais)(?:[- ]moi)? (?:une?|le|la|du) (?:fonction|programme|script|classe|code|methode|algorithme)\\b"
     ],
     [
       "purpose",
@@ -384,5 +400,40 @@
     "et",
     "puis",
     "ensuite"
-  ]
+  ],
+  "code_languages": {
+    "python": "Python",
+    "python3": "Python",
+    "py": "Python",
+    "javascript": "JavaScript",
+    "js": "JavaScript",
+    "typescript": "TypeScript",
+    "ts": "TypeScript",
+    "java": "Java",
+    "kotlin": "Kotlin",
+    "swift": "Swift",
+    "rust": "Rust",
+    "golang": "Go",
+    "go": "Go",
+    "ruby": "Ruby",
+    "php": "PHP",
+    "perl": "Perl",
+    "scala": "Scala",
+    "haskell": "Haskell",
+    "lua": "Lua",
+    "dart": "Dart",
+    "bash": "Bash",
+    "shell": "Shell",
+    "sql": "SQL",
+    "c": "C",
+    "c++": "C++",
+    "cpp": "C++",
+    "c#": "C#",
+    "csharp": "C#",
+    "r": "R",
+    "ocaml": "OCaml",
+    "elixir": "Elixir",
+    "julia": "Julia"
+  },
+  "code_language_marker": "\\b(?:en|in|avec|with|using|dans|sur|pour|for)\\s+(?P<l>[a-z][a-z0-9+#]*)"
 }

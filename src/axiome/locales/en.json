@@ -95,7 +95,7 @@
   "code.lib.reverse_string.what": "Returns a string written backwards.",
   "code.lib.sort_list.doc": "Return a new list with the elements of items in order.",
   "code.lib.sort_list.title": "list sort",
-  "code.lib.sort_list.what": "Returns a new sorted list and leaves the original untouched. The order is ascending; reverse=True gives descending order and key=... sorts by a computed value.",
+  "code.lib.sort_list.what": "Returns a new sorted list and leaves the original untouched. The order is ascending; reverse=True gives descending order, and key=function sorts by a computed value.",
   "code.lib.sum_list.doc": "Return the sum of the elements of items.",
   "code.lib.sum_list.title": "sum of a list",
   "code.lib.sum_list.what": "Adds up the elements of a list. The sum of an empty list is 0.",

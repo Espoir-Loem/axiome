@@ -3,6 +3,12 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publié]
+### Ajouté (demandes de code)
+- **Bibliothèque de fonctions vérifiées** (`code/library.py`) : quinze fonctions Python de référence (tri, recherche dichotomique, factorielle, Fibonacci, PGCD, test de primalité, inversion de chaîne, maximum, minimum, somme, palindrome, aplatissement, comptage d'occurrences, suppression des doublons, fusion de deux listes triées), triées par identifiant. Chacune porte ses mots-clés FR/EN, sa signature, sa docstring (catalogues i18n) et une propriété testée sur une famille d'entrées déterministe. Le tri accepte `reverse` et `key`.
+- **Intention `WRITE_CODE`** : « je veux une fonction qui trie en python », « écris-moi un tri », « fonction pour calculer le pgcd », « how do I sort a list in python ? ». Elle remplace l'ancienne réponse « je ne sais pas encore écrire de code ». Un langage autre que Python reçoit une réponse honnête ; une tâche inconnue, la liste de ce qu'Axiome sait écrire ; une demande qui désigne deux fonctions, une question de précision ; un script ou une classe, la précision que seules les fonctions sont écrites.
+- **Vérification au moment de la réponse** : les propriétés tournent dans le bac à sable (`unshare -n`, limites `resource`) avant l'affichage. La réponse indique « Vérifié : N tests passés dans le bac à sable ». Sans bac à sable, le code est donné avec « Non vérifié » (statut `NON VÉRIFIÉ`) ; si un test échoue, la fonction n'est pas donnée. Le bloc de code ne passe pas par le filtre de style.
+- Banc `evals/code_requests/` (26 formulations, écrit avant de regarder les réponses, mesuré une fois : 24/26, résultat publié tel quel dans `result.txt`).
+
 ### Ajouté (agent, RFC-0008 phase 1)
 - Module `axiome.agent` (bibliothèque standard seule) : protocole d'outils (`Tool`, `ToolCall`, `ToolResult` à sortie tronquée, durée exclue des comparaisons), outils `read_file`, `search_files`, `git_diff`, `run_command` (bac à sable existant, liste blanche `python`, `pytest`, `ruff`, `mypy`, `git status/diff/log`) et `prepare_commit`.
 - Permissions : lecture seule par défaut ; écriture, commande hors liste et tout git modifiant (`add`, `commit`, `reset`, `checkout`...) demandent une confirmation par callback ; `git push` est refusé même confirmé. Chaque décision est journalisée.

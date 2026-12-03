@@ -74,7 +74,6 @@
     "date_today": "Nous sommes le {weekday} {day} {month} {year}.",
     "clock_now": "Il est {hour} h {minute:02d}.",
     "forecast_unknown": "Je n'ai pas accès à la météo. Je ne peux pas te dire le temps qu'il fera.",
-    "code_not_yet": "Je ne sais pas encore écrire de code. C'est prévu dans un prochain jalon. En attendant, je peux t'expliquer les notions utiles : algorithmes, structures de données, patrons de conception, complexité.",
     "help": "Oui. Dis-moi ce que tu veux savoir : je peux expliquer un sujet, vérifier une affirmation, faire un calcul ou chercher une information.",
     "identity_ai": "Oui, je suis un programme : Axiome, une IA construite de zéro. Je raisonne à partir de faits vérifiés et je dis quand je ne sais pas.",
     "user_name_known": "Tu t'appelles {name}.",
@@ -86,7 +85,7 @@
     "requirements_no": "Non. {s:def} exige {p:indef}.",
     "requirements_yes": "Oui, à condition de respecter ses prérequis.",
     "day_first": "1er",
-    "limits": "Je ne connais en profondeur que quelques domaines : biologie, structures de données, algorithmes, patrons de conception et grandeurs physiques. Je n'écris pas encore de code, je ne comprends que les tournures que j'ai apprises, et je n'ai accès ni à la météo ni à l'actualité. Quand je ne sais pas, je le dis ou je cherche sur le web.",
+    "limits": "Je ne connais en profondeur que quelques domaines : biologie, structures de données, algorithmes, patrons de conception et grandeurs physiques. Je n'écris que du code Python, par petites fonctions vérifiées, je ne comprends que les tournures que j'ai apprises, et je n'ai accès ni à la météo ni à l'actualité. Quand je ne sais pas, je le dis ou je cherche sur le web.",
     "ambiguous_topic": "« {x} » a plusieurs sens : {items}. Lequel t'intéresse ?",
     "ambiguous_topic_bare": "« {x} » a plusieurs sens. Lequel t'intéresse ?",
     "think_learn": "Je ne connais pas encore {x}. Je l'apprends sur Wikidata.",
@@ -99,6 +98,14 @@
     "why_unclear": "Pourquoi quoi ? Dis-moi ce que tu veux que j'explique.",
     "translation": "« {src} » se dit « {dst} » en {lang}.",
     "translation_same": "Tu parles déjà en {lang} : « {src} ».",
-    "translation_unknown": "Je ne connais pas encore la traduction de « {src} » en {lang}."
+    "translation_unknown": "Je ne connais pas encore la traduction de « {src} » en {lang}.",
+    "code_lead": "Voici une fonction Python : **{title}**. {what}",
+    "code_program_only": "Je n'écris pas encore de programme complet, seulement des fonctions.",
+    "code_verified": "Vérifié : {n} tests passés dans le bac à sable.",
+    "code_unverified": "Non vérifié : le bac à sable n'est pas disponible, ce code n'a pas été exécuté.",
+    "code_failed": "Je ne donne pas cette fonction : elle a échoué à ses tests dans le bac à sable ({detail}).",
+    "code_language": "Je n'écris que du Python pour l'instant, pas du {lang}.",
+    "code_unknown": "Je ne sais pas écrire cette fonction. Voici ce que je sais écrire : {list}.",
+    "code_ambiguous": "Ta demande peut désigner plusieurs fonctions : {list}. Laquelle veux-tu ?"
   }
 }

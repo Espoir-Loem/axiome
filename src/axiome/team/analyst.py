@@ -12,6 +12,8 @@ import re
 from dataclasses import dataclass, field, replace
 from enum import Enum
 
+from axiome.code.library import select
+from axiome.code.request import CodeRequest, parse, tokens
 from axiome.dialogue.level import Level
 from axiome.language.lexicon import GENERAL_DOMAIN
 from axiome.language.pack import LanguagePack
@@ -61,7 +63,7 @@ class Intent(Enum):
     DATE = "date"
     CLOCK = "clock"
     FORECAST = "forecast"
-    CODE_REQUEST = "code_request"
+    WRITE_CODE = "write_code"
     PURPOSE = "purpose"
     COMPARE = "compare"
     WHY_IS_A = "why_is_a"
@@ -139,6 +141,7 @@ class Analysis:
     technical_terms: int = 0
     domain: str = GENERAL_DOMAIN
     detail: str = ""  # extra slot: arithmetic expression, property adjective, need...
+    code: CodeRequest | None = None  # the task and language of a request for code
 
 
 @dataclass
@@ -228,6 +231,8 @@ class Analyst:
         """Some patterns are too broad on their own: check that the words make sense."""
         if intent is Intent.CHECK_PROPERTY:
             return self.pack.lexicon.adjective(m["p"]) is not None
+        if intent is Intent.WRITE_CODE:  # a loose phrasing needs a task we know
+            return m.groupdict().get("w") is None or bool(select(tokens(m.string)))
         if intent is Intent.WHY_IS_A:
             return all(
                 self.resolve(m[g], m[g], context).concepts or m[g] in self.pack.pronouns
@@ -370,5 +375,10 @@ class Analyst:
         detail = _detail(match)
         if intent is Intent.PURPOSE and match is not None:
             detail, subject = match["x"], None
-        analysis = Analysis(intent, subject, obj, level, waivers, len(technical), domain, detail)
+        code = None
+        if intent is Intent.WRITE_CODE:
+            code = parse(folded, self.pack.code_languages, self.pack.code_language_marker)
+        analysis = Analysis(
+            intent, subject, obj, level, waivers, len(technical), domain, detail, code
+        )
         return _continue(analysis, context) if intent is Intent.FOLLOW_UP else analysis
