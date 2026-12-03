@@ -3,6 +3,9 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publié]
+### Ajouté (entraînement, RFC-0006 étape 1)
+- `python -m axiome.training.codepairs` : jeu de paires « code cassé → édition de réparation » par mutation inverse. Chaque famille de mutation de `generate.py` est appliquée une à la fois, positions triées ; une paire n'est gardée que si les tests ciblés échouent sur le mutant **et** repassent après l'édition inverse (vérifié dans le bac à sable, jamais supposé). Sortie `.jsonl.gz` reproductible (mtime nul, ordre trié, ni horloge ni aléa), partition entraînement/validation/test par hash du fichier (`--seed` ne sert qu'à saler le hash), résumé par famille et partition sur la sortie standard.
+
 ### Ajouté (évaluation, M7.8)
 - Le harnais de rejeu peut lire `depth` et `extra_targets` depuis un manifeste et transmettre ces réglages à la génération. Le corpus livré garde les valeurs par défaut : le score reste **0/3**, y compris avec `depth: 2`, les fichiers `.py` supplémentaires et un budget porté à 16. La composition ne suffit donc pas encore à reproduire de vrais correctifs ; le harnais permet désormais de le mesurer sans présumer du résultat.
 - La recherche utilise les identifiants de l'échec des tests pour ordonner ses candidats : une ligne proche du test qui échoue est essayée en premier. Les mutations disponibles et le jugement par exécution restent inchangés ; le rejeu reste à **0/3** aux budgets 4 et 16, ce qui confirme que l'écart vient de l'absence de synthèse de code, pas de l'ordre des candidats.
