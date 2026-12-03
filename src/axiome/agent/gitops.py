@@ -29,6 +29,8 @@ def run_git(root: Path, args: Sequence[str], *, timeout: int = 30) -> GitResult:
         "GIT_PAGER": "cat",
         "GIT_TERMINAL_PROMPT": "0",
         "GIT_OPTIONAL_LOCKS": "0",
+        # The repository is the directory itself, never one found above it.
+        "GIT_CEILING_DIRECTORIES": str(root.resolve().parent),
         "LC_ALL": "C.UTF-8",
     }
     try:
