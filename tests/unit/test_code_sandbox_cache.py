@@ -164,7 +164,10 @@ def test_forged_entry_is_ignored(tmp_path: Path, launches: list[int]) -> None:
     )
     for envelope in bad:
         entry.write_text(json.dumps(envelope), encoding="utf-8")
-        assert run(root, command, isolate_network=False, cache_dir=cache) == real
+        again = run(root, command, isolate_network=False, cache_dir=cache)
+        # pytest prints its duration, so two real runs differ in text: compare the verdict.
+        assert again.returncode == real.returncode
+        assert again.stdout != "ok"
     assert len(launches) == 4
 
 
