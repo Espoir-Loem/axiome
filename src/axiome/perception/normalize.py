@@ -14,6 +14,14 @@ _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "`": "'", "´": "'"})
 _WORD = re.compile(r"[a-z0-9]+(?:['-][a-z0-9]+)*'?")
 _SPACES = re.compile(r"\s+")
 _FINAL_PUNCT = re.compile(r"\s+([?!.]+)$")
+# Terminal escape sequences: CSI ("^[[A" of an arrow key), OSC, two-character escapes.
+_ESCAPES = re.compile(
+    r"\x1b\[[0-?]*[ -/]*[@-~]"  # CSI
+    r"|\x1bO[@-~]"  # SS3 (application-mode arrows)
+    r"|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?"  # OSC
+    r"|\x1b[ -/]*[0-~]?"  # two-character escapes
+    r"|[\x00-\x08\x0b-\x1f\x7f]"  # other control characters
+)
 
 
 def _fold_char(ch: str) -> str:
@@ -31,6 +39,11 @@ def fold(text: str) -> str:
 def squash(text: str) -> str:
     """Collapse whitespace and glue final punctuation (``"chat ?"`` -> ``"chat?"``)."""
     return _FINAL_PUNCT.sub(r"\1", _SPACES.sub(" ", text).strip())
+
+
+def strip_escapes(text: str) -> str:
+    """Remove ANSI escape sequences and control characters: they are never text."""
+    return _ESCAPES.sub("", text)
 
 
 def prepare(text: str) -> str:

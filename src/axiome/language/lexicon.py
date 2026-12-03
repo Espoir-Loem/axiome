@@ -16,6 +16,8 @@ from axiome.perception.normalize import fold, words
 
 GENERAL_DOMAIN = "general"
 MIN_FUZZY_LENGTH = 4  # shorter words are too ambiguous to correct
+MIN_NEAREST = 3  # a word this short may still be offered a suggestion
+LONG_NEAREST = 6  # from this length, two typos are tolerated for a suggestion
 LONG_WORD = 8  # from this length, two typos are tolerated
 
 
@@ -112,6 +114,23 @@ class Lexicon:
             return ()
         found = best[min(best)]
         return tuple(sorted(found)) if len(found) == 1 else ()
+
+    def nearest(self, form: str) -> str | None:
+        """The known word closest to ``form`` (one typo, two from six letters); None if none."""
+        key = " ".join(words(fold(form)))
+        if len(key) < MIN_NEAREST:
+            return None
+        limit = 2 if len(key) >= LONG_NEAREST else 1
+        best: tuple[int, str] | None = None
+        for known in self._forms:
+            if known == key or abs(len(known) - len(key)) > limit:
+                continue
+            d = edit_distance(key, known, limit)
+            if d <= limit and (best is None or (d, known) < best):
+                best = (d, known)
+        if best is None:
+            return None
+        return self.lexeme(sorted(self._forms[best[1]])[0]).lemma
 
     def scan(self, text: str) -> list[str]:
         """Known concepts mentioned in ``text``, longest match first, in reading order."""

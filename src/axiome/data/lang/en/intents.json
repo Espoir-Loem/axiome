@@ -86,7 +86,7 @@
     ],
     [
       "thanks",
-      "^(?:thanks|thank you|cheers)\\b[^?]*$"
+      "^(?:thanks|thanx|thx|thank you|cheers)\\b[^?]*$"
     ],
     [
       "farewell",
@@ -122,11 +122,15 @@
     ],
     [
       "identity",
-      "(?:who are you|what are you|what is axiome)"
+      "(?:who are you|what are you(?! (?:able|capable))|what is axiome)"
+    ],
+    [
+      "capability_code",
+      "\\b(?:(?:can|could) you|do you know how to|are you (?:able|capable) (?:to|of)|do you|you can) (?:code|coding|program|programming|write code|write programs)\\b"
     ],
     [
       "capabilities",
-      "(?:what can you do|what do you do|what are you for)"
+      "(?:what can you do|what do you do|what are you for|(?:what (?:are|can) you (?:able|capable) (?:to|of) do|what do you know how to do|what can you actually do|\\b(?:can|could) you do\\b|\\bare you (?:able|capable) (?:to|of) do\\b|what are your (?:capabilities|skills)))"
     ],
     [
       "confusion",
@@ -401,5 +405,19 @@
     "elixir": "Elixir",
     "julia": "Julia"
   },
-  "code_language_marker": "\\b(?:en|in|avec|with|using|dans|sur|pour|for)\\s+(?P<l>[a-z][a-z0-9+#]*)"
+  "code_language_marker": "\\b(?:en|in|avec|with|using|dans|sur|pour|for)\\s+(?P<l>[a-z][a-z0-9+#]*)",
+  "social_words": {
+    "greeting": [
+      "hello",
+      "hey"
+    ],
+    "thanks": [
+      "thanks"
+    ],
+    "farewell": [
+      "bye",
+      "goodbye"
+    ]
+  },
+  "confirm_yes": "^(?:yes|yeah|yep|sure|ok|okay|go ahead|search|please do|exactly)[ !.]*$"
 }

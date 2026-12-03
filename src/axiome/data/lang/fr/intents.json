@@ -149,8 +149,12 @@
       "(?:qui es[- ]tu|tu es qui|t'es qui|qui t'es|qui etes[- ]vous|c'est quoi axiome|qu'est[- ]ce qu'axiome|presente[- ]toi)"
     ],
     [
+      "capability_code",
+      "(?:\\b(?:tu|vous) (?:sais|savez|peux|pouvez) (?:me )?(?:coder|programmer|developper|ecrire du code|ecrire des programmes|faire du code|faire de la programmation)|\\b(?:sais|savez|peux|pouvez)[- ](?:tu|vous) (?:me )?(?:coder|programmer|developper|ecrire du code|ecrire des programmes|faire du code|faire de la programmation)|\\b(?:es|etes)[- ](?:tu|vous) capable de (?:coder|programmer|developper|ecrire du code|ecrire des programmes|faire du code|faire de la programmation)|\\b(?:tu|vous) (?:codes?|programmes?|codez|programmez)\\b)"
+    ],
+    [
       "capabilities",
-      "(?:que sais[- ]tu faire|tu sais faire quoi|que peux[- ]tu faire|a quoi sers[- ]tu|tu fais quoi|que fais[- ]tu|tu sers a quoi)"
+      "(?:que sais[- ]tu faire|tu sais faire quoi|que peux[- ]tu faire|a quoi sers[- ]tu|tu fais quoi|que fais[- ]tu|tu sers a quoi|(?:\\b(?:tu|vous) (?:sais|savez|peux|pouvez) faire\\b|\\b(?:sais|savez|peux|pouvez)[- ](?:tu|vous) faire\\b|\\b(?:es|etes)[- ](?:tu|vous) capable de quoi\\b|\\bquelles? (?:sont )?(?:tes|vos) (?:capacites|competences)\\b))"
     ],
     [
       "confusion",
@@ -435,5 +439,21 @@
     "elixir": "Elixir",
     "julia": "Julia"
   },
-  "code_language_marker": "\\b(?:en|in|avec|with|using|dans|sur|pour|for)\\s+(?P<l>[a-z][a-z0-9+#]*)"
+  "code_language_marker": "\\b(?:en|in|avec|with|using|dans|sur|pour|for)\\s+(?P<l>[a-z][a-z0-9+#]*)",
+  "social_words": {
+    "greeting": [
+      "bonjour",
+      "salut",
+      "bonsoir",
+      "coucou",
+      "hello"
+    ],
+    "thanks": [
+      "merci"
+    ],
+    "farewell": [
+      "bye"
+    ]
+  },
+  "confirm_yes": "^(?:oui|ouais|yes|ok|okay|d'accord|exactement|c'est ca|vas-y|cherche|volontiers)[ !.]*$"
 }
