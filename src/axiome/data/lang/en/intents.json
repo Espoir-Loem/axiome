@@ -61,6 +61,26 @@
       "\\bthe letter (?P<p>[a-z])\\b"
     ],
     [
+      "write_code",
+      "\\b(?:i (?:want|need|would like|d like)(?: you)?(?: to (?:write|have|get|see|make|build))?|i'd like|(?:write|code|implement|generate|create|make|give|show|build|provide)(?: me)?|(?:can|could) you (?:please )?(?:write|code|give|show|make|build)(?: me)?)\\s+(?:(?:an?|the|some|me)\\s+)?(?:\\w+\\s+){0,2}?(?:function|method|routine|script|snippet|program|algorithm|code)\\b"
+    ],
+    [
+      "write_code",
+      "\\b(?:write|code|implement|generate|create|make|build)(?: me)?\\b.*\\b(?:in|using|with) python\\b"
+    ],
+    [
+      "write_code",
+      "^(?:an?\\s+)?(?:\\w+\\s+)?(?:function|method|routine|script|snippet)\\s+(?:that|to|for|which)\\b"
+    ],
+    [
+      "write_code",
+      "(?P<w>\\b(?:how (?:do|can|could|would|should) (?:i|you|we|one)|can you|could you|show me|give me|i want|i need|i'd like|help me)\\b.*(?:\\bpython\\b|\\b(?:en|in|using|with|avec)\\s+(?:java(?:script)?|js|typescript|rust|golang|go|c\\+\\+|c#|c|ruby|php|kotlin|swift)\\b))"
+    ],
+    [
+      "write_code",
+      "(?P<w>^(?:write|code|implement|generate|create)(?: me)?\\b)"
+    ],
+    [
       "greeting",
       "^(?:hello|hi|hey|good (?:morning|afternoon|evening))[ !.,]*$"
     ],
@@ -175,10 +195,6 @@
     [
       "forecast",
       "(?:weather|will it rain|forecast)"
-    ],
-    [
-      "code_request",
-      "^(?:write|code|implement|generate|create|make)(?: me)? (?:an?|the|some) (?:\\w+ )?(?:function|program|script|class|code|method)\\b"
     ],
     [
       "purpose",
@@ -350,5 +366,40 @@
   "continuers": [
     "and",
     "then"
-  ]
+  ],
+  "code_languages": {
+    "python": "Python",
+    "python3": "Python",
+    "py": "Python",
+    "javascript": "JavaScript",
+    "js": "JavaScript",
+    "typescript": "TypeScript",
+    "ts": "TypeScript",
+    "java": "Java",
+    "kotlin": "Kotlin",
+    "swift": "Swift",
+    "rust": "Rust",
+    "golang": "Go",
+    "go": "Go",
+    "ruby": "Ruby",
+    "php": "PHP",
+    "perl": "Perl",
+    "scala": "Scala",
+    "haskell": "Haskell",
+    "lua": "Lua",
+    "dart": "Dart",
+    "bash": "Bash",
+    "shell": "Shell",
+    "sql": "SQL",
+    "c": "C",
+    "c++": "C++",
+    "cpp": "C++",
+    "c#": "C#",
+    "csharp": "C#",
+    "r": "R",
+    "ocaml": "OCaml",
+    "elixir": "Elixir",
+    "julia": "Julia"
+  },
+  "code_language_marker": "\\b(?:en|in|avec|with|using|dans|sur|pour|for)\\s+(?P<l>[a-z][a-z0-9+#]*)"
 }

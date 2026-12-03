@@ -66,7 +66,7 @@ def test_small_talk_variants() -> None:
     assert answer(s, "hmm") == "Je t'écoute."
     assert answer(s, "tu peux m'aider ?").startswith("Oui.")
     assert "asdfghjkl" in answer(s, "asdfghjkl")
-    assert "pas encore écrire de code" in answer(s, "écris une fonction qui trie une liste")
+    assert "def sort_list(" in answer(s, "écris une fonction qui trie une liste")
 
 
 def test_property_questions() -> None:

@@ -81,7 +81,7 @@
   "code.lib.reverse_string.what": "Renvoie une chaîne écrite à l'envers.",
   "code.lib.sort_list.doc": "Renvoie une nouvelle liste avec les éléments de items dans l'ordre.",
   "code.lib.sort_list.title": "tri de liste",
-  "code.lib.sort_list.what": "Renvoie une nouvelle liste triée et laisse l'originale intacte. L'ordre est croissant ; reverse=True donne l'ordre décroissant et key=... trie selon une valeur calculée.",
+  "code.lib.sort_list.what": "Renvoie une nouvelle liste triée et laisse l'originale intacte. L'ordre est croissant ; reverse=True donne l'ordre décroissant, et key=fonction trie selon une valeur calculée.",
   "code.lib.sum_list.doc": "Renvoie la somme des éléments de items.",
   "code.lib.sum_list.title": "somme d'une liste",
   "code.lib.sum_list.what": "Additionne les éléments d'une liste. La somme d'une liste vide vaut 0.",

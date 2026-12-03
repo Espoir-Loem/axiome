@@ -4,7 +4,7 @@
 
 Axiome est un assistant de conversation qui raisonne au lieu de deviner. Il explique un sujet à ton niveau, du débutant au professeur. Il vérifie une affirmation, apprend ce que tu lui enseignes et cherche sur le web quand il ne sait pas. Chaque phrase qu'il affiche repose sur un fait de sa base ou sur une source citée.
 
-```text
+````text
 axiome> comment vas-tu ?
 Ça va bien, merci. Et toi ?
 axiome> qu'est-ce qu'un trou noir ?
@@ -21,7 +21,19 @@ Sources :
 [1] Wikipedia (fr), « Trou noir » : https://fr.wikipedia.org/wiki/Trou_noir
 axiome> le chat est-il un oiseau ?
 Non. Le chat est un mammifère, et rien ne peut être à la fois un mammifère et un oiseau.
+axiome> je veux une fonction qui trie en python
+Voici une fonction Python : **tri de liste**. Renvoie une nouvelle liste triée et laisse l'originale intacte. L'ordre est croissant ; reverse=True donne l'ordre décroissant, et key=fonction trie selon une valeur calculée.
+
+```python
+def sort_list(items, reverse=False, key=None):
+    """Renvoie une nouvelle liste avec les éléments de items dans l'ordre."""
+    return sorted(items, key=key, reverse=reverse)
 ```
+
+Vérifié : 216 tests passés dans le bac à sable.
+````
+
+Axiome écrit aussi de petites fonctions Python de sa bibliothèque (tri, PGCD, recherche dichotomique…). Il exécute les propriétés de chaque fonction dans le bac à sable avant de la donner, dit « non vérifié » si le bac à sable manque, et annonce honnêtement ce qu'il ne sait pas écrire ou le langage qu'il ne gère pas (Python seul).
 
 Sous la conversation, le noyau logique reste accessible. Chaque réponse y est accompagnée :
 - de sa **preuve**, c'est-à-dire l'arbre de déduction ;

@@ -1,0 +1,26 @@
+{"id": "code-requests-fr-001", "lang": "fr", "turn": "j'aimerais une fonction qui calcule la factorielle d'un nombre", "expect": {"entry": "factorial"}}
+{"id": "code-requests-fr-002", "lang": "fr", "turn": "peux-tu m'écrire une fonction qui inverse une chaîne de caractères ?", "expect": {"entry": "reverse_string"}}
+{"id": "code-requests-fr-003", "lang": "fr", "turn": "donne-moi une fonction pour savoir si un mot est un palindrome", "expect": {"entry": "is_palindrome"}}
+{"id": "code-requests-fr-004", "lang": "fr", "turn": "j'ai besoin d'une fonction qui supprime les doublons d'une liste", "expect": {"entry": "unique_ordered"}}
+{"id": "code-requests-fr-005", "lang": "fr", "turn": "code une recherche dichotomique en python", "expect": {"entry": "binary_search"}}
+{"id": "code-requests-fr-006", "lang": "fr", "turn": "comment calculer le plus grand élément d'une liste en python ?", "expect": {"entry": "maximum"}}
+{"id": "code-requests-fr-007", "lang": "fr", "turn": "écris-moi une fonction qui teste si un nombre est premier", "expect": {"entry": "is_prime"}}
+{"id": "code-requests-fr-008", "lang": "fr", "turn": "une fonction qui additionne tous les éléments d'une liste", "expect": {"entry": "sum_list"}}
+{"id": "code-requests-fr-009", "lang": "fr", "turn": "implémente la suite de Fibonacci en python", "expect": {"entry": "fibonacci"}}
+{"id": "code-requests-fr-010", "lang": "fr", "turn": "je voudrais une fonction qui aplatit une liste de listes", "expect": {"entry": "flatten"}}
+{"id": "code-requests-fr-011", "lang": "fr", "turn": "écris une fonction qui compte les occurrences d'un élément dans une liste", "expect": {"entry": "count_occurrences"}}
+{"id": "code-requests-fr-012", "lang": "fr", "turn": "fais-moi une fonction en rust qui calcule le pgcd", "expect": {"kind": "language"}}
+{"id": "code-requests-fr-013", "lang": "fr", "turn": "écris une fonction qui convertit des euros en dollars", "expect": {"kind": "unknown"}}
+{"id": "code-requests-fr-014", "lang": "fr", "turn": "c'est quoi un décorateur en python ?", "expect": {"kind": "not_code"}}
+{"id": "code-requests-fr-015", "lang": "fr", "turn": "explique-moi la fonction exponentielle", "expect": {"kind": "not_code"}}
+{"id": "code-requests-fr-016", "lang": "fr", "turn": "c'est quoi le tri fusion ?", "expect": {"kind": "not_code"}}
+{"id": "code-requests-en-017", "lang": "en", "turn": "write me a function that computes the gcd of two numbers", "expect": {"entry": "gcd"}}
+{"id": "code-requests-en-018", "lang": "en", "turn": "I need a function to remove duplicates from a list", "expect": {"entry": "unique_ordered"}}
+{"id": "code-requests-en-019", "lang": "en", "turn": "how can I reverse a string in python?", "expect": {"entry": "reverse_string"}}
+{"id": "code-requests-en-020", "lang": "en", "turn": "can you write a python function that checks if a number is prime?", "expect": {"entry": "is_prime"}}
+{"id": "code-requests-en-021", "lang": "en", "turn": "give me a function that finds the smallest item in a list", "expect": {"entry": "minimum"}}
+{"id": "code-requests-en-022", "lang": "en", "turn": "I want a function that merges two sorted lists", "expect": {"entry": "merge_sorted"}}
+{"id": "code-requests-en-023", "lang": "en", "turn": "write a function in javascript that sorts an array", "expect": {"kind": "language"}}
+{"id": "code-requests-en-024", "lang": "en", "turn": "write a function that parses a csv file", "expect": {"kind": "unknown"}}
+{"id": "code-requests-en-025", "lang": "en", "turn": "what is a python decorator?", "expect": {"kind": "not_code"}}
+{"id": "code-requests-en-026", "lang": "en", "turn": "what is the factorial of 5?", "expect": {"kind": "not_code"}}
