@@ -8,6 +8,7 @@ topological order (depth-first, parents in declaration order).
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from typing import Any
 
 from axiome.core.errors import NeuralError
 
@@ -150,7 +151,9 @@ def sum(x: Tensor, axis: int | None = None, keepdims: bool = False) -> Tensor:
             g = np.expand_dims(g, axis)
         return (np.broadcast_to(g, x.shape).copy(),)
 
-    reduced = np.asarray(x.data).sum(axis=axis, keepdims=keepdims)  # type: ignore[call-overload]
+    # Typed as Any: NumPy's stubs differ by version, so no ``type: ignore`` is portable.
+    data: Any = x.data
+    reduced = data.sum(axis=axis, keepdims=keepdims)
     return Tensor(reduced, (x,), back)
 
 
