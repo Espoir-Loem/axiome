@@ -13,6 +13,8 @@ from pathlib import Path
 from axiome import __version__
 from axiome.code import CodeIndex, analyze, load_config, review_diff
 from axiome.code.analyze import Diagnostic
+from axiome.code.fix import apply as apply_fix
+from axiome.code.fix import propose
 from axiome.core.clock import FixedClock
 from axiome.core.config import IN_MEMORY, Config
 from axiome.core.errors import AxiomeError, ResearchError
@@ -82,6 +84,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--learn", action="append", default=[], help=t("cli.opt_learn"))
     p.add_argument("--analyze", metavar="PATH", help=t("cli.opt_analyze"))
     p.add_argument("--review", metavar="DIFF", help=t("cli.opt_review"))
+    p.add_argument("--fix", metavar="PATH", help=t("cli.opt_fix"))
+    p.add_argument(
+        "--fix-tests", metavar="TESTS", action="append", default=[], help=t("cli.opt_fix_tests")
+    )
+    p.add_argument("--fix-file", metavar="FILE", help=t("cli.opt_fix_file"))
+    p.add_argument("--budget", type=int, default=16, help=t("cli.opt_budget"))
+    p.add_argument("--apply", action="store_true", help=t("cli.opt_apply"))
     return p
 
 
@@ -201,6 +210,27 @@ def _code_report(root: str, diff_path: str | None) -> int:
     return 1 if findings or problems else 0
 
 
+def _fix(args: argparse.Namespace) -> int:
+    """``--fix``: run the tests, search a patch they verify, print it; write on --apply."""
+    outcome = propose(args.fix, tuple(args.fix_tests), target=args.fix_file, budget=args.budget)
+    if outcome.passing:
+        print(t("code.fix.nothing_to_repair"))
+        return 0
+    result = outcome.result
+    if result is None or not result.accepted:
+        status = result.status if result else "no_candidates"
+        count = len(result.attempts) if result else 0
+        print(t("code.fix.none", status=status, attempts=count, budget=args.budget))
+        return 1
+    print(t("code.fix.found", attempts=len(result.attempts)))
+    print(result.patch.rstrip("\n"))
+    if args.apply:
+        print(t("code.fix.applied", path=apply_fix(args.fix, outcome)))
+    else:
+        print(t("code.fix.dry_run"))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     previous = get_locale()
@@ -209,8 +239,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if isinstance(sys.stdout, io.TextIOWrapper):  # Windows consoles (cp1252): force UTF-8
         sys.stdout.reconfigure(encoding="utf-8")
     try:
-        if args.analyze or args.review:
+        if args.analyze or args.review or args.fix:
             try:
+                if args.fix:
+                    return _fix(args)
                 return _code_report(args.analyze or ".", args.review)
             except AxiomeError as exc:
                 print(t("cli.error", message=exc))
