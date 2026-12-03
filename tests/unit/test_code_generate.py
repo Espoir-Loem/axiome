@@ -422,3 +422,24 @@ def test_default_workers_reads_cores_and_free_memory(
     meminfo.write_text("MemTotal: 5 kB\n")
     assert default_workers(meminfo) == 1
     assert default_workers(tmp_path / "missing") == 1
+
+
+def test_targets_outside_the_repository_are_refused_before_reading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    secret = tmp_path / "secret.py"
+    secret.write_text("TOKEN = 1\n", encoding="utf-8")
+    read: list[str] = []
+    original = Path.read_text
+
+    def spy(self: Path, *args: object, **kwargs: object) -> str:
+        read.append(self.name)
+        return original(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "read_text", spy)
+    for target in ("../secret.py", str(secret)):
+        with pytest.raises(CodeError, match="outside the repository"):
+            generate(root, target, isolate_network=False)
+    assert "secret.py" not in read
