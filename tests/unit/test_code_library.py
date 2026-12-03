@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -75,6 +76,12 @@ def test_each_entry_passes_its_properties_in_the_sandbox(entry: Entry) -> None:
     assert outcome.passed > 20
 
 
+def _windows_essentials() -> dict[str, str]:
+    """Windows cannot start Python (Winsock) without these; none holds a secret."""
+    names = ("SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC")
+    return {name: os.environ[name] for name in names if name in os.environ}
+
+
 @pytest.mark.parametrize("entry", CATALOG, ids=IDS)
 def test_each_entry_passes_hypothesis_in_the_sandbox(entry: Entry) -> None:
     hypothesis = pytest.importorskip("hypothesis")
@@ -85,7 +92,7 @@ def test_each_entry_passes_hypothesis_in_the_sandbox(entry: Entry) -> None:
         capture_output=True,
         text=True,
         timeout=120,
-        env={"PYTHONPATH": site, "PYTHONHASHSEED": "0"},
+        env={"PYTHONPATH": site, "PYTHONHASHSEED": "0", **_windows_essentials()},
         check=False,
     )
     assert done.returncode == 0, done.stderr[-400:]
