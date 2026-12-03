@@ -29,7 +29,8 @@ def test_types_are_deduced_from_paths() -> None:
     assert classify("CHANGELOG.md", new=False)[0] == "docs"
     assert classify("README.md", new=False)[0] == "docs"
     assert classify("src/axiome/agent/x.py", new=True) == ("feat", "agent")
-    assert classify("src/axiome/agent/x.py", new=False) == ("refactor", "agent")
+    assert classify("src/axiome/agent/x.py", new=False) == ("feat", "agent")
+    assert classify("src/axiome/agent/x.py", new=False, deleted=2) == ("fix", "agent")
     assert classify(".github/workflows/ci.yml", new=False)[0] == "ci"
     assert classify("pyproject.toml", new=False)[0] == "build"
     assert classify("misc.txt", new=False)[0] == "chore"
