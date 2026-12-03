@@ -7,7 +7,7 @@ packages (pip-audit). A check that cannot run is a failure, not a pass, unless
 ``--offline`` says the network is unavailable: then the two network checks are
 reported as SKIPPED, never as OK.
 
-Usage: python scripts/gate.py [--offline]
+Usage: python scripts/gate.py [--offline] [--root PATH]
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import sysconfig
 from collections.abc import Callable
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent  # replaced by --root in main()
 SEMGREP_RULES = ("p/python", "p/security-audit", "p/secrets")
 
 
@@ -69,7 +69,11 @@ def _audit() -> tuple[int, str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Delivery gate")
     parser.add_argument("--offline", action="store_true", help="skip the network checks")
+    parser.add_argument("--root", type=Path, help="tree to verify (default: this checkout)")
     args = parser.parse_args()
+    if args.root is not None:
+        global ROOT  # noqa: PLW0603 (single-use script setting)
+        ROOT = args.root.resolve()
     steps: list[tuple[str, Callable[[], tuple[int, str]], bool]] = [
         ("quality gate (ruff, mypy, tests, coverage)", _make("check"), False),
         ("determinism", _make("determinism"), False),
