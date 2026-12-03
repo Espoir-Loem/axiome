@@ -194,3 +194,23 @@ def test_conversation_keeps_working_around_a_code_request() -> None:
     assert s.answer_text("salut").startswith("Bonjour")
     assert "def gcd(" in s.answer_text("fonction pour calculer le pgcd")
     assert s.answer_text("merci").startswith("Avec plaisir")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "j'aimerais une fonction qui calcule la factorielle d'un nombre",
+        "j’aimerais une fonction qui calcule la factorielle d’un nombre",
+        "je voudrais une fonction qui calcule la factorielle",
+        "j'ai envie d'une fonction qui calcule la factorielle",
+        "j’aurais envie d’une fonction qui calcule la factorielle",
+    ],
+)
+def test_elided_wishes_are_understood(text: str) -> None:
+    assert intent_of("fr", text) == (Intent.WRITE_CODE, ("factorial",))
+
+
+def test_english_merge_of_sorted_lists_gives_the_merge_function() -> None:
+    answer = session("en").answer_text("I want a function that merges two sorted lists")
+    assert answer.startswith("Here is a Python function: **merge of two sorted lists**.")
+    assert "def merge_sorted(" in answer
