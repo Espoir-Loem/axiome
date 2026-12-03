@@ -8,6 +8,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 
 ### Ajouté (squelettes, RFC-0003)
 - La génération essaie les squelettes de définition locale quand les diagnostics de l'échec initial les déclenchent. Les insertions viennent après les mutations locales de l'état, partagent le budget unique et ne coûtent rien si aucun squelette ne correspond. Seul le verdict du bac à sable accepte un patch ; aucune assertion n'est transmise au moteur. `_skeleton_children` est extrait pour ne pas alourdir `generate`.
+### Ajouté (neural, premier pas)
+- **Moteur de tenseurs et d'autodifférentiation en mode inverse** (`axiome.neural.tensor`), en NumPy seul (ADR-0003, RFC-0006). Opérations : `add`, `mul` (avec diffusion), `matmul`, `sum`, `mean`, `reshape`, `transpose`, `relu`, `tanh`, `softmax`, `log_softmax`, `cross_entropy`, `embedding`, `layer_norm`. `backward()` suit un tri topologique stable ; l'initialisation exige une graine explicite (`Generator(PCG64(seed))`).
+- NumPy devient l'extra optionnel `axiome[neural]` ; `dependencies` reste vide. Sans NumPy, l'import lève `NeuralError` (texte fr/en). Les formes ou indices invalides lèvent aussi `NeuralError`.
+- `backward()` remet à zéro les nœuds intermédiaires (les feuilles accumulent ; `zero_grad()` les réinitialise), `cross_entropy` indexe sans matrice intermédiaire (logits masqués à `-inf` supportés), les tailles nulles lèvent `NeuralError`, `Tensor` copie ses données. L'intégration continue installe l'extra `neural`.
+- Tests : gradients vérifiés par différences finies pour chaque opération (tolérance 1e-6), déterminisme à l'octet, entraînement d'un petit MLP sur XOR.
 
 ### Ajouté (évaluation, M7.8)
 - Le harnais de rejeu peut lire `depth` et `extra_targets` depuis un manifeste et transmettre ces réglages à la génération. Le corpus livré garde les valeurs par défaut : le score reste **0/3**, y compris avec `depth: 2`, les fichiers `.py` supplémentaires et un budget porté à 16. La composition ne suffit donc pas encore à reproduire de vrais correctifs ; le harnais permet désormais de le mesurer sans présumer du résultat.

@@ -128,5 +128,9 @@
   "tell.rule_known": "Règle déjà connue.",
   "where.constraint": "contrainte « {name} »",
   "where.query": "requête",
-  "where.rule": "règle « {rule} »"
+  "where.rule": "règle « {rule} »",
+  "neural.numpy_missing": "le module neural exige NumPy : installez « axiome[neural] »",
+  "neural.shape_error": "opération « {op} » invalide : {detail}",
+  "neural.not_scalar": "backward() exige un tenseur scalaire (forme {shape})",
+  "neural.index_error": "indice hors limites dans « {op} » : {detail}"
 }
