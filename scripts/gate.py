@@ -35,11 +35,20 @@ def _make(target: str) -> Callable[[], tuple[int, str]]:
 
 def _sandbox() -> tuple[int, str]:
     sys.path.insert(0, str(ROOT / "src"))
-    from axiome.code.sandbox import run_tests  # noqa: PLC0415 (needs the path above)
+    from axiome.code.sandbox import SandboxLimits, run_tests  # noqa: PLC0415 (path above)
 
-    result = run_tests(ROOT, isolate_network=False)
+    # The whole suite takes minutes: the default limits (30 s) are for single candidates.
+    limits = SandboxLimits(
+        timeout_seconds=900.0,
+        cpu_seconds=900,
+        memory_bytes=1024 * 1024 * 1024,
+        output_bytes=1024 * 1024,
+    )
+    result = run_tests(ROOT, limits=limits, isolate_network=False)
     ok = result.returncode == 0 and not result.timed_out
-    tail = "\n".join(result.stdout.splitlines()[-3:])
+    tail = "\n".join((result.stdout + "\n" + result.stderr).splitlines()[-4:])
+    if result.timed_out:
+        tail = "timed out after 900 s\n" + tail
     return (0 if ok else 1), tail
 
 

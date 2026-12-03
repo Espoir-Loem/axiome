@@ -14,7 +14,13 @@ BENCH = REPOSITORY / "evals" / "code" / "replay"
 
 
 def _history_available() -> bool:
-    """The bench extracts commit trees with git; a shallow clone cannot provide them."""
+    """The bench extracts commit trees with git; a shallow clone cannot provide them.
+
+    A sandbox copy has no ``.git`` of its own, yet git would walk up to a parent
+    repository (the project ``tmp/`` lives inside one): require this tree to be a root.
+    """
+    if not (REPOSITORY / ".git").exists():
+        return False
     return all(
         subprocess.run(
             ["git", "-C", str(REPOSITORY), "cat-file", "-e", f"{case.commit}^{{commit}}"],
