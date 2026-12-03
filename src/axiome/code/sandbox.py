@@ -31,7 +31,7 @@ import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from functools import cache
-from importlib import import_module
+from importlib import import_module, metadata
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +50,19 @@ class SandboxLimits:
     memory_bytes: int = 512 * MEGABYTE
     file_bytes: int = 10 * MEGABYTE
     output_bytes: int = 64 * 1024
+
+
+_FIELDS = frozenset(
+    {
+        "returncode",
+        "stdout",
+        "stderr",
+        "timed_out",
+        "truncated",
+        "network_isolated",
+        "degraded_network",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,16 +109,18 @@ def run(
     if not source.is_dir():
         raise CodeError("code.not_a_directory", path=str(root))
     entry: Path | None = None
+    key = ""
     if cache:
         directory = Path(cache_dir) if cache_dir else default_cache_dir()
-        key = cache_key(source, command, settings, isolate_network, overlay or {})
-        entry = directory / f"{key}.json"
-        hit = _load(entry)
-        if hit is not None:
-            return hit
+        if _prepare_directory(directory):
+            key = cache_key(source, command, settings, isolate_network, overlay or {})
+            entry = directory / f"{key}.json"
+            hit = _load(entry, key)
+            if hit is not None:
+                return hit
     result = _run_uncached(source, command, settings, isolate_network, overlay or {})
     if entry is not None and _cacheable(result):
-        _store(entry, result)
+        _store(entry, key, result)
     return result
 
 
@@ -134,6 +149,7 @@ def cache_key(
             digest.update(part)
 
     feed(sys.version.encode(), json.dumps([list(command), asdict(limits)]).encode())
+    feed(sys.executable.encode(), sys.prefix.encode(), *(v.encode() for v in _tool_versions()))
     feed(b"net" if isolate_network else b"nonet", b"unshare" if _can_unshare() else b"nounshare")
     for label, files in (("tree", _tree_files(root)), ("overlay", sorted(overlay.items()))):
         feed(label.encode())
@@ -142,14 +158,30 @@ def cache_key(
     return digest.hexdigest()
 
 
+def _tool_versions() -> tuple[str, ...]:
+    """Versions of the test tools the sandboxed run may import (empty if absent)."""
+    versions = []
+    for name in ("pytest", "hypothesis"):
+        try:
+            versions.append(metadata.version(name))
+        except metadata.PackageNotFoundError:
+            versions.append("")
+    return tuple(versions)
+
+
 def _tree_files(root: Path) -> list[tuple[str, bytes]]:
+    """Files copied by the sandbox, as ``copytree`` sees them (links are followed).
+
+    The execute bits are hashed with the content: they change what a run can do.
+    """
     files: list[tuple[str, bytes]] = []
-    for directory, names, filenames in os.walk(root):
+    for directory, names, filenames in os.walk(root, followlinks=True):
         names[:] = sorted(n for n in names if n not in _ignore(directory, names))
         for name in sorted(set(filenames) - _ignore(directory, filenames)):
             path = Path(directory) / name
             try:
-                data = path.read_bytes()
+                mode = path.stat().st_mode & 0o111
+                data = f"{mode:o}:".encode() + path.read_bytes()
             except OSError:
                 data = b"<unreadable>"
             files.append((path.relative_to(root).as_posix(), data))
@@ -157,26 +189,70 @@ def _tree_files(root: Path) -> list[tuple[str, bytes]]:
 
 
 def _cacheable(result: SandboxResult) -> bool:
-    return not result.timed_out
+    # A negative code means the child was killed by a signal (often a limit).
+    return not result.timed_out and result.returncode >= 0
 
 
-def _load(entry: Path) -> SandboxResult | None:
+def _prepare_directory(directory: Path) -> bool:
+    """Create the cache directory (0700); False when it is not safely ours."""
     try:
-        data = json.loads(entry.read_text(encoding="utf-8"))
-        result = SandboxResult(**data)
-    except (OSError, ValueError, TypeError):
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if directory.is_symlink() or not directory.is_dir():
+            return False
+        if os.name == "posix":
+            if directory.stat().st_uid != os.getuid():
+                return False
+            directory.chmod(0o700)
+    except OSError:
+        return False
+    return True
+
+
+def _seal(payload: Mapping[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def _load(entry: Path, key: str) -> SandboxResult | None:
+    """The stored result, only if it is well-formed and bound to ``key``."""
+    try:
+        envelope = json.loads(entry.read_text(encoding="utf-8"))
+        payload = envelope["result"]
+        if envelope["key"] != key or envelope["sha256"] != _seal(payload):
+            return None
+        result = _build(payload)
+    except (OSError, ValueError, TypeError, KeyError):
         return None
-    return result if _cacheable(result) else None
+    return result if result is not None and _cacheable(result) else None
 
 
-def _store(entry: Path, result: SandboxResult) -> None:
+def _build(payload: object) -> SandboxResult | None:
+    if not isinstance(payload, dict) or set(payload) != _FIELDS:
+        return None
+    code = payload["returncode"]
+    texts = (payload["stdout"], payload["stderr"])
+    flags = [payload[name] for name in sorted(_FIELDS - {"returncode", "stdout", "stderr"})]
+    if type(code) is not int or not all(isinstance(t, str) for t in texts):
+        return None
+    if not all(type(f) is bool for f in flags):
+        return None
+    return SandboxResult(**payload)
+
+
+def _store(entry: Path, key: str, result: SandboxResult) -> None:
+    payload = asdict(result)
+    text = json.dumps({"key": key, "sha256": _seal(payload), "result": payload}, sort_keys=True)
+    staging: str | None = None
     try:
-        entry.parent.mkdir(parents=True, exist_ok=True)
-        staging = entry.with_suffix(f".{os.getpid()}.tmp")
-        staging.write_text(json.dumps(asdict(result), sort_keys=True), encoding="utf-8")
-        staging.replace(entry)
-    except OSError:  # pragma: no cover - a read-only cache must not break a run
-        return
+        handle, staging = tempfile.mkstemp(dir=entry.parent, prefix=".entry-", suffix=".tmp")
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write(text)
+        Path(staging).replace(entry)
+        staging = None
+    except OSError:  # a read-only cache must not break a run
+        pass
+    finally:
+        if staging is not None:
+            Path(staging).unlink(missing_ok=True)
 
 
 def _run_uncached(

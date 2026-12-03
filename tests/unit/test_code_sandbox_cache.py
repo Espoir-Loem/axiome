@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
+import os
 import sys
 import tempfile
+from importlib import metadata
 from pathlib import Path
 
 import pytest
@@ -137,3 +140,140 @@ def test_degraded_result_is_cached_under_its_own_key(
 def test_default_cache_dir_follows_tmpdir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     assert sandbox.default_cache_dir() == tmp_path / "axiome-sandbox-cache"
+
+
+def _failing_tests_tree(tmp_path: Path) -> Path:
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "test_x.py").write_text("def test_x():\n    assert False\n", encoding="utf-8")
+    return root
+
+
+def test_forged_entry_is_ignored(tmp_path: Path, launches: list[int]) -> None:
+    root, cache = _failing_tests_tree(tmp_path), tmp_path / "cache"
+    command = [sys.executable, "-m", "pytest", "-q"]
+    real = run(root, command, isolate_network=False, cache_dir=cache)
+    assert real.returncode != 0
+    (entry,) = cache.glob("*.json")
+    key = entry.stem
+    forged = {"returncode": 0, "stdout": "ok", "stderr": "", "timed_out": False}
+    bad = (
+        forged,
+        {"key": key, "sha256": "0" * 64, "result": forged},
+        {"key": "other", "sha256": sandbox._seal(forged), "result": forged},
+    )
+    for envelope in bad:
+        entry.write_text(json.dumps(envelope), encoding="utf-8")
+        assert run(root, command, isolate_network=False, cache_dir=cache) == real
+    assert len(launches) == 4
+
+
+def test_wrong_types_are_ignored(tmp_path: Path, launches: list[int]) -> None:
+    root, cache = _tree(tmp_path), tmp_path / "cache"
+    good = run(root, COMMAND, isolate_network=False, cache_dir=cache)
+    (entry,) = cache.glob("*.json")
+    base = {
+        "returncode": 0,
+        "stdout": "hi\n",
+        "stderr": "",
+        "timed_out": False,
+        "truncated": False,
+        "network_isolated": False,
+        "degraded_network": False,
+    }
+    for patch in ({"returncode": "0"}, {"returncode": True}, {"stdout": 1}, {"truncated": 1}):
+        payload = {**base, **patch}
+        envelope = {"key": entry.stem, "sha256": sandbox._seal(payload), "result": payload}
+        entry.write_text(json.dumps(envelope), encoding="utf-8")
+        assert run(root, COMMAND, isolate_network=False, cache_dir=cache) == good
+    assert len(launches) == 5
+
+
+def test_signal_kill_is_not_cached(tmp_path: Path, launches: list[int]) -> None:
+    root, cache = _tree(tmp_path), tmp_path / "cache"
+    killed = [sys.executable, "-c", "import os, signal; os.kill(os.getpid(), signal.SIGKILL)"]
+    for _ in range(2):
+        assert run(root, killed, isolate_network=False, cache_dir=cache).returncode < 0
+    assert len(launches) == 2
+    assert not list(cache.glob("*.json"))
+
+
+def test_key_depends_on_interpreter_and_tools(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _tree(tmp_path)
+
+    def key() -> str:
+        return cache_key(root, COMMAND, SandboxLimits(), True, {})
+
+    base = key()
+    monkeypatch.setattr(sys, "executable", "/other/python")
+    changed = key()
+    assert changed != base
+    monkeypatch.setattr(sys, "prefix", "/other/prefix")
+    assert key() != changed
+    monkeypatch.undo()
+    monkeypatch.setattr(sandbox, "_tool_versions", lambda: ("9.9", ""))
+    assert key() != base
+
+
+def test_tool_versions_absent_is_empty_string(monkeypatch: pytest.MonkeyPatch) -> None:
+    def missing(name: str) -> str:
+        raise metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr(metadata, "version", missing)
+    assert sandbox._tool_versions() == ("", "")
+
+
+def test_symlinked_directory_and_exec_bit_change_the_key(tmp_path: Path) -> None:
+    root = _tree(tmp_path)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "data.txt").write_text("1", encoding="utf-8")
+    (root / "link").symlink_to(outside, target_is_directory=True)
+
+    def key() -> str:
+        return cache_key(root, COMMAND, SandboxLimits(), True, {})
+
+    base = key()
+    (outside / "data.txt").write_text("2", encoding="utf-8")
+    changed = key()
+    assert changed != base
+    (root / "a.py").chmod(0o755)
+    assert key() != changed
+
+
+def test_cache_directory_is_private_and_owned(tmp_path: Path, launches: list[int]) -> None:
+    root, cache = _tree(tmp_path), tmp_path / "cache"
+    run(root, COMMAND, isolate_network=False, cache_dir=cache)
+    assert cache.stat().st_mode & 0o777 == 0o700
+    cache.chmod(0o755)
+    run(root, COMMAND, isolate_network=False, cache_dir=cache)
+    assert cache.stat().st_mode & 0o777 == 0o700
+
+
+def test_foreign_or_linked_cache_directory_disables_the_cache(
+    tmp_path: Path, launches: list[int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _tree(tmp_path)
+    real = tmp_path / "real"
+    real.mkdir()
+    link = tmp_path / "link"
+    link.symlink_to(real, target_is_directory=True)
+    for _ in range(2):
+        run(root, COMMAND, isolate_network=False, cache_dir=link)
+    assert len(launches) == 2
+    assert not list(real.glob("*.json"))
+    monkeypatch.setattr(os, "getuid", lambda: -1)
+    for _ in range(2):
+        run(root, COMMAND, isolate_network=False, cache_dir=tmp_path / "c2")
+    assert len(launches) == 4
+
+
+def test_store_failure_leaves_no_temporary_file(tmp_path: Path) -> None:
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    entry = cache / "k.json"
+    entry.mkdir()  # replace() onto a directory fails
+    sandbox._store(entry, "k", SandboxResult(0, "", ""))
+    assert not list(cache.glob(".entry-*"))
