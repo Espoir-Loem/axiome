@@ -190,10 +190,13 @@ def _run_command(root: Path, args: Mapping[str, object]) -> ToolResult:
 
 def default_tools() -> dict[str, Tool]:
     """The phase-1 tools, by name."""
+    from axiome.agent.commit import PREPARE_COMMIT  # noqa: PLC0415 - commit imports this module
+
     tools = [
         Tool("read_file", Effect.READ, {"path": "str"}, _read_file),
         Tool("search_files", Effect.READ, {"pattern": "str", "limit": "int?"}, _search_files),
         Tool("git_diff", Effect.READ, {"staged": "bool?"}, _git_diff),
         Tool("run_command", Effect.COMMAND, {"command": "str", "timeout": "int?"}, _run_command),
+        PREPARE_COMMIT,
     ]
     return {tool.name: tool for tool in tools}
