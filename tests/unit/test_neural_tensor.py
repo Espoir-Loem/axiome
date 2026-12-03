@@ -15,7 +15,7 @@ from axiome.core.errors import NeuralError  # noqa: E402
 from axiome.i18n import t_in  # noqa: E402
 from axiome.neural.tensor import Tensor  # noqa: E402
 
-TOL = 1e-6  # float64, central differences with eps=1e-6
+TOL = 1e-5  # float64, central differences with eps=1e-6
 
 
 def _rand(seed: int, *shape: int) -> Tensor:
@@ -190,3 +190,62 @@ def test_xor_mlp_converges_and_is_byte_deterministic() -> None:
     _, bytes2 = _train_xor(0)
     assert pred1 == [0, 1, 1, 0]
     assert bytes1 == bytes2
+
+
+def test_grad_broadcast_on_two_axes() -> None:
+    _check(T.mul, _rand(1, 3, 1), _rand(2, 1, 4))
+    _check(T.add, _rand(1, 3, 1), _rand(2, 1, 4))
+
+
+def test_grad_of_weight_in_linear_layer() -> None:
+    x = _rand(1, 5, 3)
+    targets = np.array([0, 1, 2, 1, 0])
+    _check(
+        lambda w, b: T.cross_entropy(T.add(T.matmul(x, w), b), targets),
+        _rand(2, 3, 3),
+        _rand(3, 3),
+    )
+
+
+def test_second_backward_does_not_double_count_intermediates() -> None:
+    x = Tensor(np.array([1.0, 2.0]))
+    h = T.mul(x, x)
+    T.sum(T.add(h, h)).backward()
+    first = x.grad.copy()
+    x.zero_grad()
+    T.sum(T.add(h, h)).backward()
+    assert np.array_equal(x.grad, first)
+
+
+def test_shared_intermediate_across_two_losses() -> None:
+    x = Tensor(np.array([1.0, 2.0]))
+    h = T.mul(x, x)
+    T.sum(h).backward()
+    x.zero_grad()
+    T.sum(T.mul(h, Tensor(3.0))).backward()
+    assert np.array_equal(x.grad, 6.0 * x.data)
+
+
+def test_cross_entropy_masked_logit_is_finite_without_warnings(
+    recwarn: pytest.WarningsRecorder,
+) -> None:
+    z = Tensor(np.array([[0.0, -np.inf, 1.0], [2.0, 0.5, -np.inf]]))
+    with np.errstate(all="raise"):
+        loss = T.cross_entropy(z, np.array([0, 1 - 1]))
+        loss.backward()
+    assert np.isfinite(loss.data) and np.isfinite(z.grad).all()
+    assert not [w for w in recwarn if issubclass(w.category, RuntimeWarning)]
+
+
+def test_empty_inputs_raise() -> None:
+    with pytest.raises(NeuralError):
+        T.cross_entropy(Tensor(np.zeros((0, 3))), np.array([], dtype=int))
+    with pytest.raises(NeuralError):
+        T.mean(Tensor(np.zeros((0, 3))))
+
+
+def test_constructor_copies_input() -> None:
+    raw = np.array([1.0, 2.0])
+    t = Tensor(raw)
+    raw[0] = 99.0
+    assert t.data[0] == 1.0

@@ -6,6 +6,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 ### Ajouté (neural, premier pas)
 - **Moteur de tenseurs et d'autodifférentiation en mode inverse** (`axiome.neural.tensor`), en NumPy seul (ADR-0003, RFC-0006). Opérations : `add`, `mul` (avec diffusion), `matmul`, `sum`, `mean`, `reshape`, `transpose`, `relu`, `tanh`, `softmax`, `log_softmax`, `cross_entropy`, `embedding`, `layer_norm`. `backward()` suit un tri topologique stable ; l'initialisation exige une graine explicite (`Generator(PCG64(seed))`).
 - NumPy devient l'extra optionnel `axiome[neural]` ; `dependencies` reste vide. Sans NumPy, l'import lève `NeuralError` (texte fr/en). Les formes ou indices invalides lèvent aussi `NeuralError`.
+- `backward()` remet à zéro les nœuds intermédiaires (les feuilles accumulent ; `zero_grad()` les réinitialise), `cross_entropy` indexe sans matrice intermédiaire (logits masqués à `-inf` supportés), les tailles nulles lèvent `NeuralError`, `Tensor` copie ses données. L'intégration continue installe l'extra `neural`.
 - Tests : gradients vérifiés par différences finies pour chaque opération (tolérance 1e-6), déterminisme à l'octet, entraînement d'un petit MLP sur XOR.
 
 ### Ajouté (évaluation, M7.8)

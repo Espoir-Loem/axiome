@@ -35,7 +35,7 @@ class Tensor:
         parents: tuple[Tensor, ...] = (),
         backward_fn: _Backward | None = None,
     ) -> None:
-        self.data: Array = np.asarray(data, dtype=np.float64)
+        self.data: Array = np.array(data, dtype=np.float64)  # copy: no aliasing
         self.grad: Array = np.zeros_like(self.data)
         self._parents = parents
         self._backward_fn = backward_fn
@@ -48,7 +48,14 @@ class Tensor:
         self.grad = np.zeros_like(self.data)
 
     def backward(self) -> None:
-        """Accumulate d(self)/d(leaf) into every ancestor's ``grad`` (self must be scalar)."""
+        """Accumulate d(self)/d(leaf) into every ancestor's ``grad`` (self must be scalar).
+
+        Leaves (tensors without a backward function) accumulate across calls, as in other
+        engines: call ``zero_grad()`` on them between steps. Intermediate nodes of the
+        traversed graph are reset first, so repeated calls never double-count them.
+        Backward functions read ``.data`` when ``backward`` runs: do not modify tensors in
+        place between the forward and the backward pass.
+        """
         if self.data.size != 1:
             raise NeuralError("neural.not_scalar", shape=str(self.shape))
         order: list[Tensor] = []
@@ -65,6 +72,9 @@ class Tensor:
                 stack.append((node._parents[i], 0))
             else:
                 order.append(node)
+        for node in order:
+            if node._backward_fn is not None:
+                node.zero_grad()
         self.grad = self.grad + np.ones_like(self.data)
         for node in reversed(order):
             if node._backward_fn is not None:
@@ -147,6 +157,8 @@ def sum(x: Tensor, axis: int | None = None, keepdims: bool = False) -> Tensor:
 def mean(x: Tensor, axis: int | None = None, keepdims: bool = False) -> Tensor:
     _check_axis("mean", x, axis)
     count = x.data.size if axis is None else x.shape[axis]
+    if count == 0:
+        raise _shape_error("mean", f"empty reduction over shape {x.shape}")
     return mul(sum(x, axis, keepdims), Tensor(1.0 / count))
 
 
@@ -203,9 +215,18 @@ def cross_entropy(logits: Tensor, targets: object) -> Tensor:
     ids = _int_ids("cross_entropy", targets, logits.shape[1])
     if ids.shape != (logits.shape[0],):
         raise _shape_error("cross_entropy", f"targets {ids.shape} vs logits {logits.shape}")
-    pick = np.zeros(logits.shape)
-    pick[np.arange(ids.size), ids] = -1.0 / ids.size
-    return sum(mul(log_softmax(logits), Tensor(pick)))
+    n = ids.size
+    if n == 0:
+        raise _shape_error("cross_entropy", "empty batch")
+    rows = np.arange(n)
+    lp = log_softmax(logits)
+
+    def back(g: Array) -> tuple[Array, ...]:
+        out = np.zeros_like(lp.data)
+        np.add.at(out, (rows, ids), -g / n)
+        return (out,)
+
+    return Tensor(-lp.data[rows, ids].mean(), (lp,), back)
 
 
 def embedding(weight: Tensor, ids: object) -> Tensor:
