@@ -76,3 +76,10 @@ def test_project_tmp_directory_is_ignored(tmp_path: Path) -> None:
     (tmp_path / "tmp" / "copy.py").write_text("x = 1\n", encoding="utf-8")
     (tmp_path / "real.py").write_text("y = 2\n", encoding="utf-8")
     assert [file.path for file in read_repository(tmp_path)] == ["real.py"]
+
+
+def test_nested_tmp_package_is_real_code(tmp_path: Path) -> None:
+    """Only the root ``tmp/`` is scratch space: ``app/tmp`` may be a real package."""
+    (tmp_path / "app" / "tmp").mkdir(parents=True)
+    (tmp_path / "app" / "tmp" / "cache.py").write_text("z = 3\n", encoding="utf-8")
+    assert [file.path for file in read_repository(tmp_path)] == ["app/tmp/cache.py"]

@@ -82,9 +82,11 @@ def main() -> int:
         ("known vulnerabilities (pip-audit)", _audit, True),
     ]
     failed = False
+    skipped: list[str] = []
     for name, step, needs_network in steps:
         if needs_network and args.offline:
             print(f"SKIPPED  {name} (offline: not verified)")
+            skipped.append(name)
             continue
         try:
             code, output = step()
@@ -94,8 +96,15 @@ def main() -> int:
         if code != 0:
             failed = True
             print("\n".join("    " + line for line in output.splitlines()[-15:]))
-    print("\nGATE FAILED" if failed else "\nGATE PASSED")
-    return 1 if failed else 0
+    if failed:
+        print("\nGATE FAILED")
+        return 1
+    if skipped:
+        # A pass that skipped the security checks must not look like a full pass.
+        print(f"\nGATE INCOMPLETE: {len(skipped)} check(s) not verified: {', '.join(skipped)}")
+        return 3
+    print("\nGATE PASSED")
+    return 0
 
 
 if __name__ == "__main__":

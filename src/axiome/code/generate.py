@@ -244,8 +244,11 @@ def default_workers(meminfo: str | Path = MEMINFO) -> int:
 
 def _read_targets(base: Path, paths: tuple[str, ...]) -> dict[str, str]:
     originals: dict[str, str] = {}
+    root = base.resolve()
     for path in paths:
-        source = base / path
+        source = (base / path).resolve()
+        if not source.is_relative_to(root):
+            raise CodeError("code.outside_repository", path=path)
         if not source.is_file():
             raise CodeError("code.unknown_file", path=path)
         originals[path] = source.read_text(encoding="utf-8")

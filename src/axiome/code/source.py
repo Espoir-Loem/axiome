@@ -31,11 +31,12 @@ IGNORED_DIRECTORIES = frozenset(
         "build",
         "dist",
         "node_modules",
-        "tmp",
         "venv",
     }
 )
 _SOURCE_SUFFIX = ".py"
+#: The project-local scratch folder (``TMPDIR`` of the Makefile), at the root only.
+_SCRATCH_DIRECTORY = "tmp"
 #: Generated metadata directories (``pkg.egg-info``).
 _GENERATED_SUFFIX = ".egg-info"
 
@@ -110,6 +111,10 @@ def read_repository(root: str | Path) -> tuple[SourceFile, ...]:
 
 
 def _ignored(relative: Path) -> bool:
+    # Only the project's own scratch folder: a package named ``tmp`` deeper in the
+    # tree is real code.
+    if relative.parts[0] == _SCRATCH_DIRECTORY and len(relative.parts) > 1:
+        return True
     return any(
         part in IGNORED_DIRECTORIES or part.endswith(_GENERATED_SUFFIX)
         for part in relative.parts[:-1]
