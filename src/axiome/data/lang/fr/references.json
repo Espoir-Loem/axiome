@@ -1,0 +1,71 @@
+{
+  "comment": "Patterns of the dialogue state (RFC-0007), run on folded text. Referents, directives and refinements.",
+  "ordinals": {
+    "premier": 1,
+    "premiere": 1,
+    "deuxieme": 2,
+    "second": 2,
+    "seconde": 2,
+    "troisieme": 3,
+    "quatrieme": 4,
+    "dernier": -1,
+    "derniere": -1
+  },
+  "referent": "\\b(?P<art>le |la |l')(?P<o>premier|premiere|deuxieme|second|seconde|troisieme|quatrieme|dernier|derniere)\\b",
+  "bare_ordinal": "^(?:(?:le |la |l')?(?P<o>premier|premiere|deuxieme|second|seconde|troisieme|quatrieme|dernier|derniere)|(?P<d>celui|celle)[- ](?:la|ci))\\s*[?!.]*$",
+  "demonstrative": "\\b(?:celui|celle)[- ](?:la|ci)\\b|\\bce dernier\\b",
+  "other": "\\bl'autre\\b",
+  "before": "^(?:et )?(?:(?:juste )?avant (?:ca|cela)|(?:le|la) precedente?|celui d'avant|celle d'avant)\\s*[?!.]*$",
+  "again": "^(?:et )?(?:(?:comme|pareil que|idem que|meme chose que|refais comme|fais comme) (?:tout a l'heure|avant|precedemment|tantot|la derniere fois)|pareil|idem|meme chose)(?:,? (?:pour|avec|sur|de) (?P<x>.+?))?\\s*[?!.]*$",
+  "which": "^(?:et |mais )?(?P<w>lequel|laquelle|lesquels|lesquelles)(?: des (?:deux|trois|quatre))?(?: d'entre (?:eux|elles))?(?: (?:est|sont|a|ont|serait))?(?: (?P<r>.+?))?\\s*[?!.]*$",
+  "summary": "^(?:peux[- ]tu |pouvez[- ]vous )?(?:me )?(?:resume|resumer|resumes|recapitule|fais(?:[- ]moi)? (?:un )?(?:resume|recap))(?: (?:ce dont on a parle|ce que l'on a dit|ce qu'on a dit|notre conversation|la conversation|tout ca|ce dont on parlait))?\\s*[?!.]*$|^de quoi (?:a[- ]t[- ]on|avons[- ]nous|on a) parle\\s*[?!.]*$",
+  "shorter": "^(?:(?:peux[- ]tu )?(?:le |la )?(?:dire |faire |donner )?(?:en )?plus (?:court|bref|concis)|raccourcis(?:[- ]le|[- ]la)?|(?:en )?(?:une|1) (?:seule )?phrase|version courte|trop long)\\s*[?!.]*$",
+  "explain": "^(?:explique|explique[- ]moi(?: (?:ca|cela))?|explique (?:ca|cela)|peux[- ]tu (?:m')?expliquer|justifie)\\s*[?!.]*$",
+  "sort_desc": "\\b(?:decroissant|decroissante|descendant|alphabetique inverse|ordre inverse|inverse)\\b",
+  "sort_reverse": "\\b(?:a l'envers|en sens inverse|retourne)\\b",
+  "sort_asc": "\\b(?:croissant|croissante|alphabetique|alphabetiquement)\\b",
+  "short_on": "^(?:desormais |maintenant |a partir de maintenant )?(?:(?:reponds|parle|ecris|sois|reste|fais)(?:[- ]moi)? (?:court|bref|concis|en peu de mots|en une phrase|brievement)|(?:donne|garde)(?:[- ]moi)? des reponses courtes|reponses courtes)(?: (?:desormais|maintenant|a partir de maintenant|s'il te plait))?\\s*[?!.]*$",
+  "short_off": "^(?:(?:reponds|parle|reviens|redeviens)(?:[- ]moi)? (?:normalement|comme avant)|arrete(?:z)? d'etre (?:bref|concis|court)|(?:tu peux |vous pouvez )?(?:re)?detailler(?: a nouveau| de nouveau)?|(?:redonne|donne)(?:[- ]moi)? (?:a nouveau |de nouveau )?les details|plus besoin d'etre (?:bref|concis))\\s*[?!.]*$",
+  "lang": "^(?:(?:parle|reponds|ecris|continue|passe|reviens|repasse|retourne|redeviens|reparle)(?:[- ]moi)?|(?:peux[- ]tu )?(?:me )?(?:parler|repondre|ecrire)) (?:desormais |maintenant )?(?:en|a) (?P<l>[a-z]+)(?: desormais| maintenant| a partir de maintenant| s'il te plait| stp)*\\s*[?!.]*$",
+  "compare": "^compare(?:r|z)?(?:[- ]moi)? (?P<x>.+?) (?:et|avec|a|vs|versus|contre) (?P<y>.+?)\\s*[?!.]*$",
+  "compare_rewrite": "quelle est la difference entre {x} et {y} ?",
+  "pronoun": "\\b(?:il|elle|ils|elles|lui)\\b|-(?:le|la|les|lui)\\b|\\b(?:son|sa|ses)\\b",
+  "lead_in": "^(?:(?:et )?(?:avec|par rapport a|par rapport au|contre|compare a|comparee a|face a)\\s+)?",
+  "both": "^(?:les deux|tous les deux|toutes les deux)\\s*[?!.]*$",
+  "fast": [
+    "plus rapide",
+    "plus rapides",
+    "plus vite",
+    "plus efficace",
+    "plus performant",
+    "plus performante",
+    "moins lent",
+    "moins lente"
+  ],
+  "slow": [
+    "plus lent",
+    "plus lente",
+    "moins rapide",
+    "moins efficace",
+    "moins performant",
+    "moins performante"
+  ],
+  "articles": [
+    "le ",
+    "la ",
+    "les ",
+    "l'",
+    "un ",
+    "une ",
+    "des "
+  ],
+  "copulas": [
+    "est ",
+    "sont "
+  ],
+  "more": "developpe",
+  "define": "qu'est-ce que {x} ?",
+  "lead_follow": "^(?:et )?",
+  "own_name": "^(?:et )?(?:mon (?:prenom|nom)|qui suis[- ]je)\\s*[?!.]*$",
+  "own_name_rewrite": "comment je m'appelle ?"
+}

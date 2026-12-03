@@ -1,0 +1,59 @@
+{
+  "comment": "Patterns of the dialogue state (RFC-0007), run on folded text. Referents, directives and refinements.",
+  "ordinals": {
+    "first": 1,
+    "second": 2,
+    "third": 3,
+    "fourth": 4,
+    "last": -1
+  },
+  "referent": "\\b(?P<art>the )(?P<o>first|second|third|fourth|last)(?: one)?\\b",
+  "bare_ordinal": "^(?:(?:the )?(?P<o>first|second|third|fourth|last)(?: one)?|(?P<d>that one|this one))\\s*[?!.]*$",
+  "demonstrative": "\\b(?:that one|this one|the latter)\\b",
+  "other": "\\bthe other(?: one)?\\b",
+  "before": "^(?:and |what about )?(?:before (?:that|this)|the (?:one )?before|the previous(?: one)?)\\s*[?!.]*$",
+  "again": "^(?:and )?(?:(?:same as|like|just like|as) (?:before|earlier|last time|previously)|same|ditto)(?:,? (?:for|with|on) (?P<x>.+?))?\\s*[?!.]*$",
+  "which": "^(?:and |but )?(?P<w>which)(?: (?:(?:one|ones|of (?:them|the two|the three|these))(?: (?:is|are|has|have|would be))?|(?:is|has|would be)))(?: (?P<r>.+?))?\\s*[?!.]*$",
+  "summary": "^(?:can you |could you |please )?(?:sum up|summari[sz]e|recap)(?: (?:what we (?:talked|spoke|discussed)(?: about)?|our conversation|the conversation|everything))?\\s*[?!.]*$|^what (?:have we|did we) (?:talked|talk|discussed|discuss|spoken|speak)(?: about)?\\s*[?!.]*$",
+  "shorter": "^(?:(?:can you )?(?:make it |say it |give it )?(?:in )?(?:shorter|more briefly|more concise)|in (?:one|1) sentence|too long|short version)\\s*[?!.]*$",
+  "explain": "^(?:explain(?: (?:that|it|this))?(?: to me)?|can you explain(?: (?:that|it))?|justify(?: that)?)\\s*[?!.]*$",
+  "sort_desc": "\\b(?:descending|decreasing|reverse alphabetical)\\b",
+  "sort_reverse": "\\b(?:reverse|reversed|backwards|the other way(?: round)?)\\b",
+  "sort_asc": "\\b(?:ascending|increasing|alphabetical|alphabetically)\\b",
+  "short_on": "^(?:please )?(?:(?:keep (?:it|answers|your answers)|be|stay|answer|reply|respond|make (?:it|them))(?: to me)? (?:short|brief|concise|briefly|shorter)|short answers(?: only)?)(?: from now on| please| now)*\\s*[?!.]*$",
+  "short_off": "^(?:(?:you can |please )?(?:give|go into|add)(?: me)? details?(?: again)?(?: now)?|(?:answer|reply|talk|respond) normally|stop being (?:brief|short|concise)|(?:back to )?normal(?: answers)?|no need to be (?:brief|short|concise))(?: please| now)*\\s*[?!.]*$",
+  "lang": "^(?:please )?(?:(?:(?:answer|reply|respond|talk|speak|write)(?: to me)?|switch|go|continue)(?: back)? (?:in|to)|(?:back to|switch back to|go back to|speak|talk to me in)) (?P<l>[a-z]+)(?: from now on| please| again| now)*\\s*[?!.]*$",
+  "compare": "^compare (?P<x>.+?) (?:and|with|to|versus|vs\\.?|against) (?P<y>.+?)\\s*[?!.]*$",
+  "compare_rewrite": "what is the difference between {x} and {y}?",
+  "pronoun": "\\b(?:it|its|he|she|they|them|his|her|their)\\b",
+  "lead_in": "^(?:(?:and )?(?:with|compared to|compared with|against|versus|vs\\.?|than)\\s+)?",
+  "both": "^(?:both|both of them|the two)\\s*[?!.]*$",
+  "fast": [
+    "faster",
+    "fastest",
+    "quicker",
+    "quickest",
+    "more efficient",
+    "most efficient"
+  ],
+  "slow": [
+    "slower",
+    "slowest",
+    "less efficient",
+    "least efficient"
+  ],
+  "articles": [
+    "the ",
+    "a ",
+    "an "
+  ],
+  "copulas": [
+    "is ",
+    "are "
+  ],
+  "more": "tell me more",
+  "define": "what is {x}?",
+  "lead_follow": "^(?:and |what about |how about )?",
+  "own_name": "^(?:and |what about )?(?:my (?:first )?name|who am i)\\s*[?!.]*$",
+  "own_name_rewrite": "what's my name?"
+}
