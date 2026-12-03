@@ -57,6 +57,8 @@ class HttpFetcher:
         request = urllib.request.Request(url, headers=sent)
         for attempt in range(RETRIES + 1):
             try:
+                # The scheme is restricted to http(s) at the top of this method.
+                # nosemgrep: dynamic-urllib-use-detected
                 with urllib.request.urlopen(request, timeout=self.timeout_s) as response:
                     data: bytes = response.read(MAX_BYTES)
                     return data
