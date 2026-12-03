@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from axiome.evaluation import dialogue
 from axiome.evaluation.runner import run
 from axiome.i18n import set_locale
 
@@ -18,6 +19,16 @@ def main(argv: list[str]) -> int:
     root = Path(argv[0]) if argv else Path("evals")
     suite = argv[1] if len(argv) > 1 else "suites"
     set_locale("fr")
+    if suite.startswith("dialogue"):
+        convs = dialogue.run(root / suite, root / "fixtures" / "web.json")
+        (root / "reports").mkdir(exist_ok=True)
+        (root / "reports" / f"{suite}.md").write_text(convs.markdown(), "utf-8")
+        for cat, (ok, n) in convs.by_category().items():
+            print(f"{cat:<14} {ok:>3}/{n:<3}")
+        done, total = convs.score
+        turns_ok, turns = convs.turn_score
+        print(f"CONVERSATIONS {done}/{total}  TOURS {turns_ok}/{turns}")
+        return 0 if done == total else 1
     report = run(root / suite, root / "fixtures" / "web.json")
     text = report.markdown()
     (root / "reports").mkdir(exist_ok=True)
