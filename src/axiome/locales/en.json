@@ -217,6 +217,7 @@
   "cli.opt_prepare_commit": "propose a Conventional Commit from the git diff, then exit (changes nothing)",
   "cli.opt_repo": "repository for --prepare-commit (default: current directory)",
   "cli.opt_commit": "with --prepare-commit: commit after explicit confirmation",
+  "cli.opt_interpret": "send one sentence to the interpreter (ANTHROPIC_API_KEY), print the directive, then exit",
   "cli.opt_tools": "list the agent tools and their permissions, then exit",
   "interpret.bad_directive": "directive refused: {reason}",
   "interpret.unavailable": "interpreter unavailable: {reason}"

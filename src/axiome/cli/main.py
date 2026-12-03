@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import os
 import re
 import sys
@@ -96,6 +97,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--apply", action="store_true", help=t("cli.opt_apply"))
     p.add_argument("--tools", action="store_true", help=t("cli.opt_tools"))
     p.add_argument("--prepare-commit", action="store_true", help=t("cli.opt_prepare_commit"))
+    p.add_argument("--interpret", metavar="PHRASE", help=t("cli.opt_interpret"))
     p.add_argument("--repo", default=".", help=t("cli.opt_repo"))
     p.add_argument("--commit", action="store_true", help=t("cli.opt_commit"))
     return p
@@ -239,6 +241,40 @@ def _fix(args: argparse.Namespace) -> int:
     return 0
 
 
+def _interpret(phrase: str) -> int:
+    """Probe the interpreter: send one sentence, print the validated directive."""
+    from axiome.interpret.claude import ClaudeInterpreter  # noqa: PLC0415
+    from axiome.language.pack import load_pack  # noqa: PLC0415
+
+    intents = sorted({name for name, _ in load_pack(get_locale()).intents})
+    key = os.environ.get("ANTHROPIC_API_KEY", "")
+    model = os.environ.get("AXIOME_INTERPRETER_MODEL", "").strip()
+    try:
+        interpreter = (
+            ClaudeInterpreter(intents, api_key=key, model=model)
+            if model
+            else ClaudeInterpreter(intents, api_key=key)
+        )
+        directive = interpreter.interpret(phrase)
+    except AxiomeError as exc:
+        print(t("cli.error", message=exc))
+        return 1
+    print(
+        json.dumps(
+            {
+                "provider": interpreter.name,
+                "intent": directive.intent,
+                "params": dict(directive.params),
+                "language": directive.language,
+                "confidence": directive.confidence,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     previous = get_locale()
@@ -253,6 +289,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.tools:
                 return agent_cli.list_tools()
             return agent_cli.prepare_commit(args.repo, commit=args.commit)
+        if args.interpret:
+            return _interpret(args.interpret)
         if args.analyze or args.review or args.fix:
             try:
                 if args.fix:

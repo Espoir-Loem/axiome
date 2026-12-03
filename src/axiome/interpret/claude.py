@@ -63,7 +63,7 @@ class ClaudeInterpreter:
         intents: Collection[str],
         api_key: str,
         model: str = DEFAULT_MODEL,
-        transport: Transport = _post,
+        transport: Transport | None = None,
     ) -> None:
         if not api_key.strip():
             raise InterpreterError("interpret.unavailable", reason="no API key")
@@ -71,7 +71,7 @@ class ClaudeInterpreter:
         self.model = model
         self.name = f"claude:{model}"
         self._key = api_key.strip()
-        self._transport = transport
+        self._transport: Transport = transport or _post
 
     def __repr__(self) -> str:
         return f"ClaudeInterpreter(model={self.model!r})"
