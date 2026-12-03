@@ -82,6 +82,10 @@ class LanguagePack:
     continuers: frozenset[str]  # "et", "and": a message continuing the previous one
     code_languages: Mapping[str, str]  # programming language as typed ("js") -> display name
     code_language_marker: re.Pattern[str]  # "en python", "in rust": names the language
+    social_words: Mapping[str, tuple[str, ...]]  # intent -> words a typo can be corrected to
+    confirm_yes: re.Pattern[str]  # "oui" after Axiome asked for a confirmation
+    capability_can: tuple[str, ...]  # what Axiome can do (answers about its capabilities)
+    capability_cannot: tuple[str, ...]  # what it cannot do yet
 
     def say(self, key: str, **slots: object) -> str:
         """Realize a sentence template; the first letter is capitalized."""
@@ -155,4 +159,8 @@ def load_pack(code: str) -> LanguagePack:
         code_languages=intents["code_languages"],
         code_language_marker=re.compile(intents["code_language_marker"]),
         disambiguation=re.compile(intents["disambiguation"]),
+        social_words={k: tuple(v) for k, v in intents["social_words"].items()},
+        confirm_yes=re.compile(intents["confirm_yes"]),
+        capability_can=tuple(grammar["capability_can"]),
+        capability_cannot=tuple(grammar["capability_cannot"]),
     )

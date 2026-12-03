@@ -38,7 +38,7 @@
     "thanks": "Avec plaisir.",
     "farewell": "À bientôt.",
     "identity": "Je suis Axiome. Je raisonne à partir de faits vérifiés, je donne mes sources et je dis quand je ne sais pas. Je tourne sur ton ordinateur, sans modèle pré-entraîné.",
-    "capabilities": "J'explique un sujet à ton niveau, je vérifie une affirmation, j'apprends ce que tu m'enseignes et je cherche sur le web quand je ne sais pas.",
+    "capabilities": "Ce que je sais faire : {can}. Ce que je ne sais pas encore faire : {cannot}.",
     "no_disjoint": "Non. {s:gen} est {a:indef}, et rien ne peut être à la fois {a:indef} et {b:indef}.",
     "how_are_you": "Ça va bien, merci. Et toi ?",
     "user_fine": "Tant mieux.",
@@ -106,6 +106,21 @@
     "code_failed": "Je ne donne pas cette fonction : elle a échoué à ses tests dans le bac à sable ({detail}).",
     "code_language": "Je n'écris que du Python pour l'instant, pas du {lang}.",
     "code_unknown": "Je ne sais pas écrire cette fonction. Voici ce que je sais écrire : {list}.",
-    "code_ambiguous": "Ta demande peut désigner plusieurs fonctions : {list}. Laquelle veux-tu ?"
-  }
+    "code_ambiguous": "Ta demande peut désigner plusieurs fonctions : {list}. Laquelle veux-tu ?",
+    "capability_code": "Oui, en Python, par petites fonctions vérifiées : {list}. Je n'écris ni programme complet ni autre langage. Essaie par exemple : « écris une fonction qui trie une liste ».",
+    "unknown_suggest": "Tu voulais dire « {x} » ?",
+    "unknown_ask": "Je ne connais pas « {x} ». Tu veux que je le cherche sur le web ?"
+  },
+  "capability_can": [
+    "expliquer un sujet à ton niveau",
+    "vérifier une affirmation",
+    "calculer exactement",
+    "chercher sur le web en citant mes sources",
+    "écrire et vérifier des fonctions Python de ma bibliothèque"
+  ],
+  "capability_cannot": [
+    "écrire un programme complet",
+    "coder dans un autre langage que Python",
+    "traiter des images ou des sons"
+  ]
 }

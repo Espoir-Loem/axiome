@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import os
 import re
 import sys
 from collections.abc import Callable, Iterator, Sequence
@@ -11,6 +12,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from axiome import __version__
+from axiome.cli import history
 from axiome.code import CodeIndex, analyze, load_config, review_diff
 from axiome.code.analyze import Diagnostic
 from axiome.code.fix import apply as apply_fix
@@ -23,6 +25,7 @@ from axiome.dialogue.session import Session
 from axiome.i18n import SUPPORTED, get_locale, set_locale, t
 from axiome.kernel import Kernel
 from axiome.knowledge.wikidata import Librarian
+from axiome.perception.normalize import strip_escapes
 from axiome.research.setup import build_librarian, build_researcher
 from axiome.response import render
 
@@ -119,7 +122,7 @@ def _config(args: argparse.Namespace) -> Config:
 
 def _handle(session: Session, line: str, color: bool) -> bool:
     """Process one line, streaming its output; return False on an expected error."""
-    stripped = line.strip()
+    stripped = strip_escapes(line).strip()  # an arrow key is never text
     if not stripped:
         return True
     if stripped.startswith(":") or is_logic(stripped):
@@ -146,6 +149,7 @@ def _run_commands(session: Session, lines: Sequence[str]) -> int:
 def _repl(session: Session) -> int:
     print(t("cli.banner", version=__version__))
     color = sys.stdout.isatty()
+    history.enable(os.environ, interactive=sys.stdin.isatty())
     while True:
         try:
             line = input("axiome> ")

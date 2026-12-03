@@ -24,7 +24,7 @@ from axiome.kernel import Kernel
 from axiome.knowledge.wikidata import Librarian
 from axiome.language.lexicon import GENERAL_DOMAIN
 from axiome.language.pack import LanguagePack, load_pack
-from axiome.perception.normalize import fold, slug, words
+from axiome.perception.normalize import fold, slug, strip_escapes, words
 from axiome.reasoning.terms import Atom
 from axiome.team.analyst import (
     REPEATABLE,
@@ -62,12 +62,12 @@ ALPHABET = "abcdefghijklmnopqrstuvwxyz"
 CHECK_DEPTH = 3  # Wikidata class levels learned on demand (the Sun is a star three levels up)
 MIN_PURPOSE_OVERLAP = 2  # shared word stems between a need and a pattern's use
 STEM = 5
+SHORT_UNKNOWN = 5  # an unknown lone word this short is confirmed before a web search
 SOCIAL = {
     Intent.GREETING: "greeting",
     Intent.THANKS: "thanks",
     Intent.FAREWELL: "farewell",
     Intent.IDENTITY: "identity",
-    Intent.CAPABILITIES: "capabilities",
     Intent.HOW_ARE_YOU: "how_are_you",
     Intent.USER_FINE: "user_fine",
     Intent.NAME: "name",
@@ -137,11 +137,13 @@ class Session:
             Intent.MORE: self._more,
             Intent.TRANSLATE: self._translate,
             Intent.WRITE_CODE: self._write_code,
+            Intent.CAPABILITIES: self._capabilities,
+            Intent.CAPABILITY_CODE: self._capability_code,
         }
 
     # -- public ----------------------------------------------------------------
     def respond(self, text: str) -> Iterator[Event]:
-        analysis = self.analyst.analyze(text, self.context)
+        analysis = self.analyst.analyze(strip_escapes(text), self.context)
         self.context.expect = ""  # an expectation lasts one turn
         level = self._update_level(analysis)
         counts = [0, 0, 0]  # approved, blocked, corrected
@@ -362,6 +364,19 @@ class Session:
             text = self.pack.say("code_unverified")
             yield Claim(text, Status.UNVERIFIED, support, hedged=True, role=NOTE)
 
+    def _capabilities(self, analysis: Analysis, level: Level) -> Step:
+        """What Axiome can and cannot do, as declared in the language pack."""
+        yield self.writer.social(
+            "capabilities",
+            can=self.pack.join(list(self.pack.capability_can)),
+            cannot=self.pack.join(list(self.pack.capability_cannot)),
+        )
+
+    def _capability_code(self, analysis: Analysis, level: Level) -> Step:
+        """ "Can you code?": the functions of the library, and how to ask for one."""
+        titles = sorted(entry.title(self.pack.code) for entry in BY_ID.values())
+        yield self.writer.social("capability_code", list=self.pack.join(titles))
+
     def _pack(self, code: str) -> LanguagePack:
         """Another language's pack, with the words learned in that language."""
         if code not in self._other_packs:
@@ -460,9 +475,35 @@ class Session:
                 if claims:
                     yield from claims
                     return
+        if (question := self._confirm_word(analysis, mention)) is not None:
+            yield question
+            return
         deep = analysis.intent is Intent.RESEARCH or level is Level.EXPERT
         learn = analysis.intent is not Intent.WHY  # a whole question is not a word
         yield from self._research(mention, concept, level, deep, learn=learn)
+
+    def _confirm_word(self, analysis: Analysis, mention: Mention) -> Claim | None:
+        """Ask before searching the web for a lone, very short, never seen word."""
+        researcher = self.researcher
+        word = mention.text.strip(" ?.!")
+        if (
+            analysis.intent is not Intent.DEFINITION
+            or analysis.confirmed
+            or mention.concepts
+            or researcher is None
+            or not researcher.active(False)
+            or len(words(fold(word))) != 1
+            or not word.isalpha()
+            or len(word) > SHORT_UNKNOWN
+            or word[:1].isupper()  # typed as a name: meant as such
+        ):
+            return None
+        suggestion = self.pack.lexicon.nearest(word)
+        if suggestion is not None:
+            self.context.expect = f"suggest:{suggestion}"
+            return self.writer.social("unknown_suggest", x=suggestion)
+        self.context.expect = f"search:{word}"
+        return self.writer.social("unknown_ask", x=word)
 
     def writer_for(
         self, analysis: Analysis, concept: str, findings: Findings, level: Level
