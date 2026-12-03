@@ -103,9 +103,12 @@ def generate(
     every single edit is tried before a composition of two, and so on. The budget
     counts executed attempts at every depth, and the tests alone decide acceptance.
 
-    ``diagnostics`` is the failing test output. Its identifiers only reorder the
-    candidates: a line naming the failing test's subject is tried first. It never
-    supplies patch text and never changes which mutations exist.
+    ``diagnostics`` is the failing test output. Its identifiers reorder the
+    candidates: a line naming the failing test's subject is tried first. A missing
+    name read from an ``ImportError`` can also trigger the insertion of a skeleton
+    definition, whose body comes from a closed set. Skeleton insertions are tried
+    after the local mutations and share the same budget. No assertion and no
+    expected value is ever read, and the tests alone decide acceptance.
     """
     if budget < 1:
         raise CodeError("code.bad_budget", value=budget)
