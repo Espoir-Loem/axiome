@@ -1,0 +1,30 @@
+{"id": "repl-typos-001", "lang": "fr", "turn": "bonjuor", "expect": "greeting"}
+{"id": "repl-typos-002", "lang": "fr", "turn": "salutt", "expect": "greeting"}
+{"id": "repl-typos-003", "lang": "fr", "turn": "slaut", "expect": "greeting"}
+{"id": "repl-typos-004", "lang": "fr", "turn": "bonjou", "expect": "greeting"}
+{"id": "repl-typos-005", "lang": "fr", "turn": "coucuo", "expect": "greeting"}
+{"id": "repl-typos-006", "lang": "fr", "turn": "bonsoit", "expect": "greeting"}
+{"id": "repl-typos-007", "lang": "fr", "turn": "helo", "expect": "greeting"}
+{"id": "repl-typos-008", "lang": "en", "turn": "heloo", "expect": "greeting"}
+{"id": "repl-typos-009", "lang": "en", "turn": "hellp", "expect": "greeting"}
+{"id": "repl-typos-010", "lang": "en", "turn": "helllo", "expect": "greeting"}
+{"id": "repl-typos-011", "lang": "en", "turn": "hwllo", "expect": "greeting"}
+{"id": "repl-typos-012", "lang": "fr", "turn": "mrci", "expect": "thanks"}
+{"id": "repl-typos-013", "lang": "fr", "turn": "mercii", "expect": "thanks"}
+{"id": "repl-typos-014", "lang": "en", "turn": "thanx", "expect": "thanks"}
+{"id": "repl-typos-015", "lang": "en", "turn": "thnaks", "expect": "thanks"}
+{"id": "repl-typos-016", "lang": "en", "turn": "thankss", "expect": "thanks"}
+{"id": "repl-typos-017", "lang": "en", "turn": "byee", "expect": "farewell"}
+{"id": "repl-typos-018", "lang": "fr", "turn": "holo", "expect": "concept"}
+{"id": "repl-typos-019", "lang": "fr", "turn": "héros", "expect": "concept"}
+{"id": "repl-typos-020", "lang": "fr", "turn": "hélium", "expect": "concept"}
+{"id": "repl-typos-021", "lang": "fr", "turn": "Hegel", "expect": "concept"}
+{"id": "repl-typos-022", "lang": "fr", "turn": "mercure", "expect": "concept"}
+{"id": "repl-typos-023", "lang": "en", "turn": "hero", "expect": "concept"}
+{"id": "repl-typos-024", "lang": "fr", "turn": "est-ce que tu sais coder", "expect": "capability"}
+{"id": "repl-typos-025", "lang": "fr", "turn": "sais-tu coder ?", "expect": "capability"}
+{"id": "repl-typos-026", "lang": "fr", "turn": "tu sais faire quoi ?", "expect": "capability"}
+{"id": "repl-typos-027", "lang": "fr", "turn": "peux-tu faire des calculs ?", "expect": "capability"}
+{"id": "repl-typos-028", "lang": "en", "turn": "can you code?", "expect": "capability"}
+{"id": "repl-typos-029", "lang": "en", "turn": "do you know how to code?", "expect": "capability"}
+{"id": "repl-typos-030", "lang": "en", "turn": "what are you able to do?", "expect": "capability"}

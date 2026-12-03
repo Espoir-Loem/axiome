@@ -1,0 +1,36 @@
+Banc evals/repl_typos_capabilities (30 formulations, session hors ligne)
+Avant correction : 6/30 (les 6 réussites sont les 6 vrais concepts, jamais pris pour une salutation).
+Après correction, première mesure : 28/30. Échecs : « thanx » (distance 2 de « thanks », hors limite) et « what are you able to do? » (capté par l'intention d'identité).
+Après deux corrections de données (thanx/thx reconnus comme remerciements ; « what are you » ne capte plus « able/capable ») : 30/30. Les cas n'ont pas été modifiés.
+
+PASS repl-typos-001 bonjuor -> Bonjour. Je t'écoute.
+PASS repl-typos-002 salutt -> Bonjour. Je t'écoute.
+PASS repl-typos-003 slaut -> Bonjour. Je t'écoute.
+PASS repl-typos-004 bonjou -> Bonjour. Je t'écoute.
+PASS repl-typos-005 coucuo -> Bonjour. Je t'écoute.
+PASS repl-typos-006 bonsoit -> Bonjour. Je t'écoute.
+PASS repl-typos-007 helo -> Bonjour. Je t'écoute.
+PASS repl-typos-008 heloo -> Hello. I'm listening.
+PASS repl-typos-009 hellp -> Hello. I'm listening.
+PASS repl-typos-010 helllo -> Hello. I'm listening.
+PASS repl-typos-011 hwllo -> Hello. I'm listening.
+PASS repl-typos-012 mrci -> Avec plaisir.
+PASS repl-typos-013 mercii -> Avec plaisir.
+PASS repl-typos-014 thanx -> You're welcome.
+PASS repl-typos-015 thnaks -> You're welcome.
+PASS repl-typos-016 thankss -> You're welcome.
+PASS repl-typos-017 byee -> Goodbye.
+PASS repl-typos-018 holo -> Je ne connais pas encore « holo ». Je suis hors ligne, je ne peux donc pas cherc
+PASS repl-typos-019 héros -> Je ne connais pas encore « héros ». Je suis hors ligne, je ne peux donc pas cher
+PASS repl-typos-020 hélium -> Je ne connais pas encore « hélium ». Je suis hors ligne, je ne peux donc pas che
+PASS repl-typos-021 Hegel -> Je ne connais pas encore « Hegel ». Je suis hors ligne, je ne peux donc pas cher
+PASS repl-typos-022 mercure -> Je ne connais pas encore « mercure ». Je suis hors ligne, je ne peux donc pas ch
+PASS repl-typos-023 hero -> I don't know "hero" yet. I am offline, so I cannot search right now.
+PASS repl-typos-024 est-ce que tu sais coder -> Oui, en Python, par petites fonctions vérifiées : Fibonacci, PGCD, aplatissement
+PASS repl-typos-025 sais-tu coder ? -> Oui, en Python, par petites fonctions vérifiées : Fibonacci, PGCD, aplatissement
+PASS repl-typos-026 tu sais faire quoi ? -> Ce que je sais faire : expliquer un sujet à ton niveau, vérifier une affirmation
+PASS repl-typos-027 peux-tu faire des calculs ? -> Ce que je sais faire : expliquer un sujet à ton niveau, vérifier une affirmation
+PASS repl-typos-028 can you code? -> Yes, in Python, as small verified functions: Fibonacci, GCD, binary search, dupl
+PASS repl-typos-029 do you know how to code? -> Yes, in Python, as small verified functions: Fibonacci, GCD, binary search, dupl
+PASS repl-typos-030 what are you able to do? -> What I can do: explain a topic at your level, check a claim, calculate exactly, 
+30/30
