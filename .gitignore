@@ -10,3 +10,6 @@ dist/
 .coverage
 htmlcov/
 *.db
+
+# Temporaires du projet (TMPDIR pointe ici, voir Makefile)
+/tmp/

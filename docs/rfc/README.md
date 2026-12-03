@@ -7,5 +7,5 @@ Cycle : `Brouillon → En revue → Accepté → Implémenté` (ou `Rejeté`).
 |---|---|---|
 | [0001](0001-moteur-logique.md) | Moteur logique et révision des croyances | Implémenté (v0.1.0) |
 | [0002](0002-outils-de-code.md) | Outils de code : analyse, revue, génération vérifiée | Implémenté (M7.0 à M7.8) |
-| [0003](0003-bibliotheque-squelettes.md) | Bibliothèque de squelettes guidée par les échecs | En revue |
+| [0003](0003-bibliotheque-squelettes.md) | Bibliothèque de squelettes guidée par les échecs | Acceptée |
 | [0006](0006-modele-de-code-appris.md) | Modèle de code appris de zéro, proposé puis vérifié par les tests | En revue |

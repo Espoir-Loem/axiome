@@ -3,6 +3,12 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publié]
+### Ajouté (neural, premier pas)
+- **Moteur de tenseurs et d'autodifférentiation en mode inverse** (`axiome.neural.tensor`), en NumPy seul (ADR-0003, RFC-0006). Opérations : `add`, `mul` (avec diffusion), `matmul`, `sum`, `mean`, `reshape`, `transpose`, `relu`, `tanh`, `softmax`, `log_softmax`, `cross_entropy`, `embedding`, `layer_norm`. `backward()` suit un tri topologique stable ; l'initialisation exige une graine explicite (`Generator(PCG64(seed))`).
+- NumPy devient l'extra optionnel `axiome[neural]` ; `dependencies` reste vide. Sans NumPy, l'import lève `NeuralError` (texte fr/en). Les formes ou indices invalides lèvent aussi `NeuralError`.
+- `backward()` remet à zéro les nœuds intermédiaires (les feuilles accumulent ; `zero_grad()` les réinitialise), `cross_entropy` indexe sans matrice intermédiaire (logits masqués à `-inf` supportés), les tailles nulles lèvent `NeuralError`, `Tensor` copie ses données. L'intégration continue installe l'extra `neural`.
+- Tests : gradients vérifiés par différences finies pour chaque opération (tolérance 1e-6), déterminisme à l'octet, entraînement d'un petit MLP sur XOR.
+
 ### Ajouté (évaluation, M7.8)
 - Le harnais de rejeu peut lire `depth` et `extra_targets` depuis un manifeste et transmettre ces réglages à la génération. Le corpus livré garde les valeurs par défaut : le score reste **0/3**, y compris avec `depth: 2`, les fichiers `.py` supplémentaires et un budget porté à 16. La composition ne suffit donc pas encore à reproduire de vrais correctifs ; le harnais permet désormais de le mesurer sans présumer du résultat.
 - La recherche utilise les identifiants de l'échec des tests pour ordonner ses candidats : une ligne proche du test qui échoue est essayée en premier. Les mutations disponibles et le jugement par exécution restent inchangés ; le rejeu reste à **0/3** aux budgets 4 et 16, ce qui confirme que l'écart vient de l'absence de synthèse de code, pas de l'ordre des candidats.
