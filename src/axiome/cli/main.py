@@ -82,6 +82,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--learn", action="append", default=[], help=t("cli.opt_learn"))
     p.add_argument("--analyze", metavar="PATH", help=t("cli.opt_analyze"))
     p.add_argument("--review", metavar="DIFF", help=t("cli.opt_review"))
+    p.add_argument("--tools", action="store_true", help=t("cli.opt_tools"))
+    p.add_argument("--prepare-commit", action="store_true", help=t("cli.opt_prepare_commit"))
+    p.add_argument("--repo", default=".", help=t("cli.opt_repo"))
+    p.add_argument("--commit", action="store_true", help=t("cli.opt_commit"))
     return p
 
 
@@ -209,6 +213,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if isinstance(sys.stdout, io.TextIOWrapper):  # Windows consoles (cp1252): force UTF-8
         sys.stdout.reconfigure(encoding="utf-8")
     try:
+        if args.tools or args.prepare_commit:
+            from axiome.agent import cli as agent_cli  # noqa: PLC0415 - loaded on demand
+
+            if args.tools:
+                return agent_cli.list_tools()
+            return agent_cli.prepare_commit(args.repo, commit=args.commit)
         if args.analyze or args.review:
             try:
                 return _code_report(args.analyze or ".", args.review)
