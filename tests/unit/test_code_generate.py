@@ -12,8 +12,10 @@ from axiome.code.generate import (
     ACCEPTED,
     BUDGET_EXHAUSTED,
     NO_CANDIDATES,
+    default_workers,
     generate,
 )
+from axiome.code.sandbox import SandboxLimits
 from axiome.core.errors import CodeError, CodeSyntaxError
 
 MOD = "def double(n):\n    return n + 3\n"
@@ -359,3 +361,64 @@ def test_same_diagnostics_give_the_same_patch(
     ]
     assert runs[0].patch == runs[1].patch
     assert runs[0].status == runs[1].status
+
+
+@pytest.mark.parametrize("workers", [2, 4])
+def test_parallel_equals_sequential_on_success(tmp_path: Path, workers: int) -> None:
+    root = project(tmp_path)
+    kwargs = {"budget": 10, "isolate_network": False}
+    base = generate(root, "mod.py", **kwargs)  # type: ignore[arg-type]
+    other = generate(root, "mod.py", workers=workers, **kwargs)  # type: ignore[arg-type]
+    assert other == base
+
+
+@pytest.mark.parametrize("workers", [1, 2, 4])
+def test_parallel_budget_and_depth_match_sequential(tmp_path: Path, workers: int) -> None:
+    root = tmp_path
+    (root / "mod.py").write_text(PAIR_SOURCE, encoding="utf-8")
+    (root / "test_mod.py").write_text(PAIR_TEST, encoding="utf-8")
+    kwargs = {"isolate_network": False, "depth": 2}
+    for budget in (3, 40):
+        base = generate(root, "mod.py", budget=budget, **kwargs)  # type: ignore[arg-type]
+        other = generate(root, "mod.py", budget=budget, workers=workers, **kwargs)  # type: ignore[arg-type]
+        assert other == base
+
+
+def test_a_timing_out_candidate_keeps_the_order(tmp_path: Path) -> None:
+    (tmp_path / "mod.py").write_text("N = 2\n\n\ndef f():\n    return N + 1\n", encoding="utf-8")
+    (tmp_path / "test_mod.py").write_text(
+        "import mod\n\n\ndef test_f():\n    assert mod.f() == 4\n", encoding="utf-8"
+    )
+    limits = SandboxLimits(timeout_seconds=20.0)
+    base = generate(tmp_path, "mod.py", budget=12, isolate_network=False, limits=limits)
+    other = generate(tmp_path, "mod.py", budget=12, isolate_network=False, limits=limits, workers=3)
+    assert other == base
+    assert [a.index for a in other.attempts] == list(range(len(other.attempts)))
+
+
+def test_bad_workers_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(CodeError) as match:
+        generate(project(tmp_path), "mod.py", workers=0)
+    assert match.value.args[0] == "code.bad_workers"
+
+
+def test_default_workers_reads_cores_and_free_memory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    meminfo = tmp_path / "meminfo"
+
+    def at(available_kb: int) -> int:
+        meminfo.write_text(f"MemTotal: 99999999 kB\nMemAvailable: {available_kb} kB\n")
+        return default_workers(meminfo)
+
+    monkeypatch.setattr("os.cpu_count", lambda: 16)
+    assert at(10 * 1024 * 1024) == 6
+    assert at(1000 * 1024) == 3
+    assert at(100 * 1024) == 1
+    monkeypatch.setattr("os.cpu_count", lambda: 2)
+    assert at(10 * 1024 * 1024) == 2
+    monkeypatch.setattr("os.cpu_count", lambda: None)
+    assert at(10 * 1024 * 1024) == 1
+    meminfo.write_text("MemTotal: 5 kB\n")
+    assert default_workers(meminfo) == 1
+    assert default_workers(tmp_path / "missing") == 1
