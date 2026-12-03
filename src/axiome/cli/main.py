@@ -14,6 +14,7 @@ from pathlib import Path
 
 from axiome import __version__
 from axiome.cli import history
+from axiome.cli.slash import Slash
 from axiome.code import CodeIndex, analyze, load_config, review_diff
 from axiome.code.analyze import Diagnostic
 from axiome.code.fix import apply as apply_fix
@@ -122,10 +123,13 @@ def _config(args: argparse.Namespace) -> Config:
     return config
 
 
-def _handle(session: Session, line: str, color: bool) -> bool:
+def _handle(session: Session, line: str, color: bool, slash: Slash | None = None) -> bool:
     """Process one line, streaming its output; return False on an expected error."""
     stripped = strip_escapes(line).strip()  # an arrow key is never text
     if not stripped:
+        return True
+    if stripped.startswith("/"):  # a /command is never sent to the web search
+        print((slash or Slash()).run(stripped))
         return True
     if stripped.startswith(":") or is_logic(stripped):
         out, ok = _safe_execute(session.kernel, stripped)
@@ -143,8 +147,9 @@ def _handle(session: Session, line: str, color: bool) -> bool:
 
 def _run_commands(session: Session, lines: Sequence[str]) -> int:
     status = 0
+    slash = Slash()
     for line in lines:
-        status = status if _handle(session, line, color=False) else 1
+        status = status if _handle(session, line, color=False, slash=slash) else 1
     return status
 
 
@@ -152,6 +157,7 @@ def _repl(session: Session) -> int:
     print(t("cli.banner", version=__version__))
     color = sys.stdout.isatty()
     history.enable(os.environ, interactive=sys.stdin.isatty())
+    slash = Slash()
     while True:
         try:
             line = input("axiome> ")
@@ -160,7 +166,7 @@ def _repl(session: Session) -> int:
             return 0
         if line.strip() in QUIT:
             return 0
-        _handle(session, line, color)
+        _handle(session, line, color, slash)
 
 
 def _learn(librarian: Librarian | None, topics: Sequence[str], language: str) -> int:
