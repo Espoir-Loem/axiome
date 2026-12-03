@@ -217,5 +217,7 @@
   "cli.opt_prepare_commit": "propose un Conventional Commit à partir du diff git, puis quitte (ne modifie rien)",
   "cli.opt_repo": "dépôt pour --prepare-commit (défaut : dossier courant)",
   "cli.opt_commit": "avec --prepare-commit : commite après confirmation explicite",
-  "cli.opt_tools": "liste les outils de l'agent et leurs permissions, puis quitte"
+  "cli.opt_tools": "liste les outils de l'agent et leurs permissions, puis quitte",
+  "interpret.bad_directive": "directive refusée : {reason}",
+  "interpret.unavailable": "interprète indisponible : {reason}"
 }

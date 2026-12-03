@@ -54,6 +54,10 @@ class NeuralError(AxiomeError):
     """Neural engine failure (missing NumPy, invalid tensor shape or index)."""
 
 
+class InterpreterError(AxiomeError):
+    """An interpreter answer that is missing, unreadable or outside the closed schema."""
+
+
 class CodeError(AxiomeError):
     """Code tooling failure (unreadable repository, unsupported query)."""
 
