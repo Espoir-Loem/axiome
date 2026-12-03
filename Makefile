@@ -1,4 +1,7 @@
 PY ?= .venv/bin/python
+# Les fichiers temporaires restent dans le projet (ignoré par git).
+export TMPDIR := $(CURDIR)/tmp
+$(shell mkdir -p $(TMPDIR))
 
 .PHONY: help venv hooks lint format typecheck test cov determinism check run clean
 
@@ -6,7 +9,7 @@ help:  ## Affiche cette aide
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  %-12s %s\n", $$1, $$2}'
 
 venv:  ## Crée l'environnement de développement
-	uv venv .venv && uv pip install --python $(PY) -e '.[dev]'
+	uv venv .venv && uv pip install --python $(PY) -e '.[dev,neural]'
 
 hooks:  ## Refuse les pushes directs vers main et develop (une fois par clone)
 	git config core.hooksPath .githooks
