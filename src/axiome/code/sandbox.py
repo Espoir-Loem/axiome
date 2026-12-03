@@ -199,7 +199,7 @@ def _prepare_directory(directory: Path) -> bool:
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         if directory.is_symlink() or not directory.is_dir():
             return False
-        if os.name == "posix":
+        if sys.platform != "win32":
             if directory.stat().st_uid != os.getuid():
                 return False
             directory.chmod(0o700)
