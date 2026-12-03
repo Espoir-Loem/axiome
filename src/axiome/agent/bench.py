@@ -94,12 +94,11 @@ def _check(
         failures.append(f"ok={result.ok}")
     if "code" in expect and result.code != expect["code"]:
         failures.append(f"code={result.code}")
-    failures += [
-        f"missing {w!r}" for w in expect.get("contains", []) if w.lower() not in text.lower()
-    ]  # type: ignore[attr-defined]
-    failures += [
-        f"found {w!r}" for w in expect.get("not_contains", []) if w.lower() in text.lower()
-    ]  # type: ignore[attr-defined]
+    lowered = text.lower()
+    wanted: list[str] = list(expect.get("contains", []))  # type: ignore[call-overload]
+    unwanted: list[str] = list(expect.get("not_contains", []))  # type: ignore[call-overload]
+    failures += [f"missing {w!r}" for w in wanted if w.lower() not in lowered]
+    failures += [f"found {w!r}" for w in unwanted if w.lower() in lowered]
     if expect.get("head") == "same" and after[0] != before[0]:
         failures.append("head changed")
     if expect.get("head") == "changed" and after[0] == before[0]:
