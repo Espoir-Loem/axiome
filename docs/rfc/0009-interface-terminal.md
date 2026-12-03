@@ -54,13 +54,40 @@ Ce qu'on reprend : le **modèle d'interaction**, c'est-à-dire la disposition et
 - **Appel d'outil à effet** : un bloc de confirmation numéroté (oui, oui et ne plus demander, non), avec le diff avant l'écriture. `git push` n'a jamais de choix « oui ».
 - **Liste de tâches** affichée pendant l'exécution (le plan de la RFC-0008), avec l'état de chaque étape.
 - **Diff** coloré (ajouts et suppressions) avec le **badge de vérification** d'Axiome sur chaque proposition.
-- **Menu de commandes** en tapant `/` (`/plan`, `/diff`, `/journal`, `/annuler`, `/aide`, `/mode`, `/interprète`), complétion des fichiers avec `@`, passage direct au shell du bac à sable avec `!`.
+- **Menu de commandes** en tapant `/` (liste ci-dessous), complétion des fichiers avec `@`, passage direct au shell du bac à sable avec `!`.
 - **Modes de permission** parcourus au clavier (Maj+Tab) : lecture seule, avec confirmation, plan seul. Le mode actif est écrit dans la ligne d'aide.
 - **Échap** interrompt l'action en cours ; **deux fois Échap** ouvre le retour en arrière sur un tour précédent, par le journal.
 - **Ctrl+R** : recherche dans l'historique de saisie ; flèches haut et bas : historique.
 - **Entête** d'une ligne (projet, branche, mode) et **ligne d'état** (interprète actif, hors ligne, mémoire du bac à sable).
 
 Ce qu'Axiome ajoute à ce modèle, et qui le rend différent : le **statut** de chaque réponse (PROUVÉ, VÉRIFIÉ, PLAUSIBLE, NON VÉRIFIÉ), le **badge de vérification** sur chaque patch, la mention « je ne comprends pas cette phrase » à la place d'une réponse inventée, et le **journal rejouable**.
+
+## Commandes, mentions et raccourcis
+
+Même geste que les assistants de code : taper `/` ouvre un menu filtrable au fil de la frappe ; `@` ouvre la complétion de chemins du dépôt ; `!` envoie une commande au shell du bac à sable. Chaque commande a un nom en français et un alias en anglais, et est listée par `/aide`.
+
+| Commande | Effet |
+|---|---|
+| `/connect` | Connecte un interprète externe (ADR-0013) : choix du fournisseur (API de Claude par `ANTHROPIC_API_KEY`, autres API, modèle local, interface web pilotée). La clé n'est lue que dans l'environnement, jamais écrite ni journalisée ; l'activation est explicite et réversible. |
+| `/déconnecter` (`/disconnect`) | Revient aux règles locales. |
+| `/model` (`/modèle`) | Choisit le modèle du fournisseur connecté ; sans interprète, affiche « règles locales » et le niveau de confiance. |
+| `/interprète` | État de l'interprète : fournisseur, cache, nombre d'envois du journal (sans texte). |
+| `/mode` | Mode de permission (lecture seule, confirmation, plan seul). |
+| `/plan`, `/diff`, `/journal`, `/annuler` | Plan courant, diff en attente, journal rejouable, retour en arrière. |
+| `/agents` | Équipe d'agents active et budgets (RFC-0010). |
+| `/contexte` | Ce qu'Axiome « voit » : fichiers mentionnés, mémoire, taille. |
+| `/compacter` | Résume l'historique pour libérer de la place, avec les décisions conservées. |
+| `/effacer` (`/clear`) | Nouvelle conversation, même projet. |
+| `/thème` | Choix du thème (fichier de palette). |
+| `/aide`, `/quitter` | Aide et sortie. |
+
+- **`@chemin`** : joint un fichier ou un dossier du dépôt à la demande ; complétion par préfixe, ordre déterministe, chemins hors du dépôt refusés (même règle que `_read_targets`). `@chemin:12-40` désigne des lignes.
+- **`@symbole`** : désigne une fonction ou une classe connue du graphe de code.
+- **`#`** en début de ligne : note durable ajoutée à la mémoire du projet (visible, modifiable, effaçable).
+- **Raccourcis** : Maj+Tab (mode), Échap (interrompre), Échap Échap (retour en arrière), Ctrl+R (historique), Ctrl+L (redessiner), Ctrl+C (annuler la saisie, deux fois pour quitter), Maj+Entrée (nouvelle ligne).
+- **Commandes définies par l'utilisateur** : un fichier par commande dans `.axiome/commandes/`, nom du fichier = nom de la commande, texte = consigne ; jamais d'exécution implicite.
+
+Le menu, la complétion `@` et l'analyse des commandes sont des fonctions pures testées sans terminal (phase 1) ; `/connect` dépend de l'adaptateur de la phase 5.
 
 ## Thème et couleur
 
@@ -91,7 +118,8 @@ Aucune mesure ne prétend comparer Axiome à un assistant à grand modèle de la
 2. **Couche `curses`** : touches, redimensionnement, repli Windows.
 3. **Branchement agent** : plan, outils, confirmations, journal (dépend de RFC-0008 phase 1).
 4. **Diff et application** : badge de vérification, application avec empreinte, annulation.
-5. **Interprète** : indicateur d'état et activation explicite (dépend de ADR-0013).
+5. **Interprète** : indicateur d'état, `/connect`, `/model` et activation explicite (dépend de ADR-0013).
+6. **Commandes et mentions** : menu `/`, complétion `@`, `#`, commandes utilisateur (analyse pure, testée dès la phase 1).
 
 ## Questions ouvertes
 
