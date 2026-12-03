@@ -31,6 +31,7 @@ IGNORED_DIRECTORIES = frozenset(
         "build",
         "dist",
         "node_modules",
+        "tmp",
         "venv",
     }
 )
